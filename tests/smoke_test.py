@@ -85,7 +85,24 @@ def check_platform(html: str, errors: list, prefix: str = "") -> None:
 def check_ai(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     check_shared(html, errors, prefix)
-    for needle in ("DGX", "B100", "RAG", "Bedrock", "FastAPI"):
+    for needle in (
+        "DGX",
+        "B100",
+        "RAG",
+        "Bedrock",
+        "FastAPI",
+        "Agentic coding",
+        "Claude Code",
+        "Cursor",
+        "Grok",
+        "local LLMs",
+        "MCP",
+        "LangGraph",
+        "Langfuse",
+        "pgvector",
+        "mobile",
+        "production interfaces",
+    ):
         if needle not in html:
             errors.append(f"{p}ai-infra missing {needle}")
 
@@ -249,6 +266,7 @@ def check_app(errors: list) -> None:
             "Skills",
             "Contact",
             "AI infrastructure",
+            "Agentic engineering",
             "Reliability and incidents",
             "For recruiters",
         ):
@@ -265,6 +283,10 @@ def check_app(errors: list) -> None:
             errors.append("/api/chunks missing residency signal")
         if "Karpenter" not in joined or "$1M" not in joined:
             errors.append("/api/chunks missing FinOps proof")
+        if "Claude Code" not in joined or "local LLMs" not in joined:
+            errors.append("/api/chunks missing agentic engineering depth")
+        if "LangGraph" not in joined or "MCP" not in joined:
+            errors.append("/api/chunks missing agent stack detail")
 
 
 def main() -> int:

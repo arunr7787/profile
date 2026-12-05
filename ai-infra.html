@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Infrastructure — Arun Prakash</title>
-  <meta name="description" content="GPU and LLM capacity, RAG, agents, and production AI platforms.">
+  <title>AI Infrastructure &amp; Agentic Engineering — Arun Prakash</title>
+  <meta name="description" content="Agentic coding with cloud and local agents, local LLMs, MCP, RAG, GPU capacity, and production AI interfaces.">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=hanken-grotesk:400,500,600|jetbrains-mono:400,500" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -26,12 +26,13 @@
   </header>
 
   <main class="shell page">
-    <p class="eyebrow">AI infrastructure · LLMOps</p>
-    <h1>Models need platforms too</h1>
+    <p class="eyebrow">AI infrastructure · LLMOps · Agentic engineering</p>
+    <h1>Models need platforms.<br>Agents need guardrails.</h1>
     <p class="hero-lead">
       I treat AI like production software: capacity, networking, secrets,
-      observability, and safe change. That covers cloud model platforms and
-      local / on-prem LLM stacks when the workload demands it.
+      observability, and safe change. That includes cloud and local agents,
+      local LLMs, MCP tool bridges, and shipping complex interfaces that stay
+      up — not demos that die after the slide deck.
     </p>
 
     <div class="impact-grid page-grid">
@@ -39,53 +40,154 @@
         <p class="impact-stat">Hardware</p>
         <h3>GPU &amp; local LLMs</h3>
         <p>
-          Standing up local LLM environments and supporting procurement /
-          capacity thinking for production AI — including NVIDIA DGX-class
-          systems and high-end accelerators (B100-class considerations for
-          serious training and serving).
+          Local LLM environments and capacity thinking for production AI —
+          NVIDIA DGX-class systems and high-end accelerators (B100-class) when
+          training or serving has to stay on-prem or private.
         </p>
       </article>
       <article class="impact">
-        <p class="impact-stat">Serving</p>
-        <h3>RAG, agents, APIs</h3>
+        <p class="impact-stat">Agents</p>
+        <h3>Cloud + local + mobile</h3>
         <p>
-          FastAPI services, retrieval pipelines, tool-using agents, Bedrock /
-          OpenAI / Claude paths, and guardrails so AI features behave like
-          supported products.
+          Cloud agents, local agents on my own servers, and agentic coding from
+          a phone — remote edit, test, and deploy while the heavy work runs on
+          always-on machines.
         </p>
       </article>
       <article class="impact">
-        <p class="impact-stat">Ops AI</p>
-        <h3>Runbook agents</h3>
+        <p class="impact-stat">Production</p>
+        <h3>Interfaces that ship</h3>
         <p>
-          On the energy platform: FastAPI + RAG over runbooks for LocalOps,
-          plus agent workflows (author/evaluator patterns) with human approval
-          before anything changes a system.
+          Complex production UIs and APIs built and deployed with agentic
+          workflows — live services, not prototypes. FastAPI, RAG, MCP, and
+          human approval before anything mutates a system.
         </p>
       </article>
     </div>
 
+    <section class="detail story">
+      <p class="eyebrow">How I work now</p>
+      <h2>Agentic coding as an operating model</h2>
+      <p class="prose">
+        I don’t only “use AI in the IDE.” I run agents on servers I control —
+        always-on hosts reachable over Tailscale — and drive them remotely from
+        mobile. That means drafting code, reviewing diffs, running tests,
+        restarting services, and pushing deploys without sitting at a desk.
+        Cloud agents and local agents both show up depending on latency,
+        privacy, and cost; local LLMs cover the cases that should not leave
+        the machine.
+      </p>
+      <div class="impact-grid page-grid">
+        <article class="impact">
+          <p class="impact-stat">Cloud agents</p>
+          <h3>Frontier model loops</h3>
+          <p>
+            Cursor, Claude Code, Grok, and similar agent surfaces for long
+            coding loops — multi-file edits, tool use, and deploy steps with
+            a human still owning merge and production risk.
+          </p>
+        </article>
+        <article class="impact">
+          <p class="impact-stat">Local agents</p>
+          <h3>On my metal</h3>
+          <p>
+            Agents and local LLMs on personal / lab servers for private code,
+            offline-capable work, and workloads where round-trips to a vendor
+            API are the wrong trade-off.
+          </p>
+        </article>
+        <article class="impact">
+          <p class="impact-stat">Remote ops</p>
+          <h3>Phone → server → prod</h3>
+          <p>
+            Kick a coding or deploy agent from mobile, watch logs and health
+            on the always-on host, and land changes on live stacks — the same
+            discipline as on-call, applied to delivery.
+          </p>
+        </article>
+      </div>
+    </section>
+
     <section class="detail">
-      <h2>Builds that show the stack</h2>
+      <h2>Stack depth (not buzzword bingo)</h2>
+      <div class="stack-panels page-grid">
+        <div>
+          <h3>Agent runtime</h3>
+          <p>
+            LangGraph-style agent graphs, tool loops, MCP servers into platform
+            CLIs and read-only Kubernetes APIs, structured outputs, and human
+            approval gates before writes.
+          </p>
+        </div>
+        <div>
+          <h3>Retrieval &amp; eval</h3>
+          <p>
+            RAG over runbooks and docs with pgvector (or OpenSearch when the
+            corpus and filters demand it). Langfuse for traces and evals;
+            golden-set + LLM-as-judge on prompt/model changes in CI.
+          </p>
+        </div>
+        <div>
+          <h3>Serving path</h3>
+          <p>
+            FastAPI services, Bedrock / OpenAI / Claude / Grok routes, Guardrails
+            where the product needs them, and the usual platform envelope:
+            WAF, VPC, IAM, secrets, observability.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail">
+      <h2>Production systems</h2>
+      <article class="job">
+        <p class="when">2026</p>
+        <div>
+          <h3>Agentic delivery of complex interfaces</h3>
+          <p>
+            Designed, coded, and deployed non-trivial production interfaces —
+            multi-step UI and API surfaces — with agentic coding workflows end
+            to end. Still running successfully in production: tests, deploys,
+            restarts, and iteration driven by agents on my servers as much as
+            by a laptop session.
+          </p>
+        </div>
+      </article>
       <article class="job">
         <p class="when">2026</p>
         <div>
           <h3>Independent AI trading / strategy platform</h3>
           <p>
-            Broker API integration, strategy execution, risk controls, LLM
-            draft/review with structured outputs, and RAG over strategy docs.
-            Compact end-to-end AI service path — still engineering first.
+            Hetzner (Falkenstein): FastAPI API + workers, Postgres with pgvector,
+            private network, object storage for market files and RAG docs,
+            OpenAI / Claude for models. Broker APIs, risk controls, LLM
+            draft/review with structured outputs. Terraform + GitHub Actions;
+            agent process, embeddings, and vector index on the same estate.
+          </p>
+        </div>
+      </article>
+      <article class="job">
+        <p class="when">2025–26</p>
+        <div>
+          <h3>Runbook author / evaluator agents</h3>
+          <p>
+            Energy platform LocalOps: author agent drafts runbooks from
+            incident timelines and alerts; evaluator scores against live
+            cluster state and standards. FastAPI, Bedrock via LangGraph,
+            pgvector, Langfuse, MCP to platform CLI. Semi-autonomous — plan
+            and tool-use in a loop; humans approve anything that changes a
+            system.
           </p>
         </div>
       </article>
       <article class="job">
         <p class="when">2025</p>
         <div>
-          <h3>Production AI assistant platform</h3>
+          <h3>XConf AI Assistant (Thoughtworks)</h3>
           <p>
-            Thoughtworks XConf AI Assistant: hardened AWS (WAF, CloudFront,
-            VPC, ECS, IAM), Bedrock, RAG, MCP, with Azure AI Foundry exposure.
-            Infra and model runtime owned together.
+            Hardened AWS path (WAF, CloudFront, VPC, ECS, IAM), Bedrock, RAG,
+            Guardrails, MCP, plus Azure AI Foundry exposure. First production
+            AI system I owned end to end — infra and model runtime together.
           </p>
         </div>
       </article>

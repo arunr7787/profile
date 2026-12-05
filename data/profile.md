@@ -24,7 +24,8 @@ Positioned for Platform / DevOps / AI Infra roles, not AI-only slideware.
 ## For recruiters
 
 Strongest signals: EKS / fleet Kubernetes, AWS, GitOps (Argo CD), incidents at
-scale, FinOps, FastAPI + RAG / agents on real platforms.
+scale, FinOps, agentic engineering (cloud + local agents, local LLMs, MCP, RAG),
+production AI interfaces shipped with agentic delivery.
 Location: Cologne; permanent residency; remote-friendly Germany roles.
 Not a fit for pure people-management with no engineering, or AI-only decks
 without production ownership.
@@ -60,6 +61,25 @@ Designs AI serving as platform work: networking, secrets, observability,
 blast radius, and rollout discipline.
 Builds RAG pipelines, FastAPI model/tooling services, and agent workflows
 with guardrails suitable for production use.
+
+## Agentic engineering
+
+Practises agentic coding as an operating model: cloud agents and local agents,
+local LLMs on personal/lab servers, and remote drive from mobile over
+always-on hosts (e.g. Tailscale) — edit, test, restart, and deploy without
+being at a desk.
+Daily tooling includes Cursor, Claude Code, Grok, and similar agent surfaces,
+plus local model paths when code or context should stay on-box.
+Has designed, coded, and deployed complex production interfaces with these
+workflows; services are running successfully in production.
+Energy-platform runbook agents: author/evaluator pair on FastAPI + Bedrock via
+LangGraph, pgvector retrieval, Langfuse tracing/evals, MCP into platform CLI
+and read-only Kubernetes APIs; human approval before any mutating action.
+Eval harness: golden incidents, LLM-as-judge + deterministic checks in CI.
+Independent trading/AI stack on Hetzner: FastAPI, workers, Postgres/pgvector,
+OpenAI/Claude APIs, Terraform + GitHub Actions.
+XConf AI Assistant: AWS (WAF, CloudFront, VPC, ECS, IAM), Bedrock, RAG,
+Guardrails, MCP, Azure AI Foundry.
 
 ## Kubernetes and AWS at scale
 
@@ -102,7 +122,9 @@ Cognizant Java backend, 2009–2017.
 
 AWS & DevOps: EKS, ECS, VPC, IAM, Terraform, GitHub Actions, Argo CD, Helm, Karpenter.
 Kubernetes at scale: fleet ops, GitOps, Prometheus, Grafana, Thanos, Vault, RBAC, network policy.
-AI infra & LLMOps: GPU/on-prem LLMs, DGX-class / high-end NVIDIA capacity, Bedrock, RAG, agents, FastAPI, MCP, guardrails.
+AI infra & LLMOps: GPU/on-prem LLMs, DGX-class / high-end NVIDIA capacity, Bedrock,
+OpenAI, Claude, Grok, Cursor, Claude Code, LangGraph, Langfuse, pgvector, RAG,
+agents, FastAPI, MCP, guardrails; remote agentic coding and deploy from mobile.
 Languages: strong hands-on Python (FastAPI, agents, automation), Go (platform CLIs, Lambda/ops tooling),
 and Java (years of enterprise backend delivery), plus shell.
 
