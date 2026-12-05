@@ -108,6 +108,14 @@ def check_live(base: str, errors: list) -> None:
             errors.append(f"live css content-type {ctype}")
         check_css(body.decode("utf-8", errors="replace"), errors, "live")
 
+    status, body, ctype = http_get(base, "/api/chunks")
+    if status != 200:
+        errors.append(f"live /api/chunks -> {status}")
+    else:
+        text = body.decode("utf-8", errors="replace")
+        if '"count"' not in text or "Summary" not in text:
+            errors.append("live /api/chunks missing expected fields")
+
 
 def check_app(errors: list) -> None:
     client = TestClient(app)
@@ -133,6 +141,21 @@ def check_app(errors: list) -> None:
     r = client.get("/no-such-page-xyz")
     if r.status_code != 404:
         errors.append(f"missing page -> {r.status_code}, want 404")
+
+    r = client.get("/api/chunks")
+    if r.status_code != 200:
+        errors.append(f"/api/chunks -> {r.status_code}")
+    else:
+        data = r.json()
+        if data.get("count", 0) < 3:
+            errors.append(f"/api/chunks count {data.get('count')}")
+        titles = {c.get("title") for c in data.get("chunks", [])}
+        for want in ("Summary", "Skills", "Contact"):
+            if want not in titles:
+                errors.append(f"/api/chunks missing title {want}")
+        joined = " ".join(c.get("text", "") for c in data.get("chunks", []))
+        if "arunr7787@gmail.com" not in joined or "Kubernetes" not in joined:
+            errors.append("/api/chunks missing profile content")
 
 
 def main() -> int:

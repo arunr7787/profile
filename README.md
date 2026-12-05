@@ -9,6 +9,8 @@ python3 -m uvicorn app:app --host 0.0.0.0 --port 8899
 
 Open http://localhost:8899 (or http://bots:8899 on Tailscale).
 
+Profile text lives in `data/profile.md` and is exposed as chunks at `/api/chunks`.
+
 ## Checks
 
 ```bash
