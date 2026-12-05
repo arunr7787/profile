@@ -22,7 +22,7 @@ LIVE_URL = "http://127.0.0.1:8899"
 def check_html(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     for needle in (
-        "Arun Prakash Rajarajan",
+        "Arun Prakash",
         "AI Engineer",
         "LLMOps",
         "RAG",
@@ -31,24 +31,27 @@ def check_html(html: str, errors: list, prefix: str = "") -> None:
         'id="work"',
         'id="skills"',
         'id="contact"',
+        'id="featured"',
         'id="top"',
         "mailto:arunr7787@gmail.com",
         "linkedin.com/in/arun7787",
         "Thoughtworks",
-        "class=\"facts\"",
         "class=\"job\"",
+        "feature-card",
         "fonts.bunny.net",
-        "fraunces",
-        "manrope",
-        "algorithmic trading",
+        "syne",
+        "ibm-plex-sans",
     ):
         if needle not in html:
             errors.append(f"{p}index missing {needle}")
+    if "Rajarajan" in html:
+        errors.append(f"{p}display still includes Rajarajan")
 
     for href, section in (
         ('href="#work"', 'id="work"'),
         ('href="#skills"', 'id="skills"'),
         ('href="#contact"', 'id="contact"'),
+        ('href="#featured"', 'id="featured"'),
         ('href="#top"', 'id="top"'),
     ):
         if href not in html:
@@ -64,9 +67,9 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
         "--accent:",
         "--font-display:",
         ".job",
-        ".facts",
+        ".hero",
+        ".feature-card",
         "header",
-        ".intro",
         "@media",
         "position: sticky",
         "@keyframes rise",
