@@ -4,37 +4,236 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arun Prakash Rajarajan</title>
+  <meta name="description" content="Senior DevOps platform engineer in Cologne. AWS, Kubernetes, and LLM tools for operations.">
 </head>
 <body>
   <header>
-    <a href="#top">Arun Rajarajan</a>
-    <nav>
-      <a href="#work">Work</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact">Contact</a>
-    </nav>
+    <div class="wrap bar">
+      <a class="brand" href="#top">Arun Rajarajan</a>
+      <nav>
+        <a href="#work">Work</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
-  <main id="top">
-    <h1>Arun Prakash Rajarajan</h1>
-    <p>Senior DevOps Platform Engineer · Cologne</p>
-    <p>
-      <a href="mailto:arunr7787@gmail.com">arunr7787@gmail.com</a>
-      ·
-      <a href="https://www.linkedin.com/in/arun7787">LinkedIn</a>
-    </p>
+  <main id="top" class="wrap">
+    <section class="intro">
+      <p class="kicker">Cologne · open to roles in Germany</p>
+      <h1>Arun Prakash Rajarajan</h1>
+      <p class="role">Senior DevOps Platform Engineer</p>
+      <p class="lead">
+        I build and run platforms on AWS and Kubernetes: infrastructure,
+        CI/CD, observability, and the security around them. Recently I have
+        also been adding LLM tools for operations, including agents and
+        retrieval over runbooks.
+      </p>
+      <p class="meta">
+        English (fluent) · German (B1) · 3× AWS certified
+      </p>
+      <p class="links">
+        <a href="mailto:arunr7787@gmail.com">arunr7787@gmail.com</a>
+        <a href="https://www.linkedin.com/in/arun7787">LinkedIn</a>
+      </p>
+
+      <ul class="facts">
+        <li>
+          <strong>15+ years</strong>
+          <span>from Java backends to platform engineering</span>
+        </li>
+        <li>
+          <strong>$1M / year</strong>
+          <span>saved on an AWS move with no downtime</span>
+        </li>
+        <li>
+          <strong>Team of 10</strong>
+          <span>hands-on tech lead for an automotive platform</span>
+        </li>
+      </ul>
+    </section>
 
     <section id="work">
       <h2>Work</h2>
+
+      <article class="job">
+        <p class="when">May 2026 – now</p>
+        <div>
+          <h3>Site Reliability Engineer</h3>
+          <p class="where">Freelance · energy sector, Berlin (remote)</p>
+          <p>
+            I look after a large set of Kubernetes clusters for a production
+            data platform used by the energy grid. Deployments go through
+            Argo CD. Metrics are in Prometheus and Grafana, with Thanos for
+            longer retention. I also built a small FastAPI service that
+            searches runbooks and helps on-call engineers work through
+            incidents, using OpenAI and Claude.
+          </p>
+        </div>
+      </article>
+
+      <article class="job">
+        <p class="when">May 2026 – now</p>
+        <div>
+          <h3>AI engineer, trading platform</h3>
+          <p class="where">Independent project</p>
+          <p>
+            A Python service on a broker API: market data, strategy runs,
+            orders, and risk checks, exposed with FastAPI. LLMs help draft
+            and review strategies. A retrieval step pulls from strategy notes
+            so answers stay tied to those docs. API keys are scoped, and
+            inputs and outputs are checked before they go further.
+          </p>
+        </div>
+      </article>
+
+      <article class="job">
+        <p class="when">Dec 2025 – Apr 2026</p>
+        <div>
+          <h3>Site Reliability Engineer</h3>
+          <p class="where">Thoughtworks · energy sector, Cologne</p>
+          <p>
+            Ran a production data platform on Kubernetes and vCluster.
+            GitOps with Argo CD, custom Prometheus metrics, Grafana
+            dashboards. Security champion for the platform: network policies,
+            RBAC, and cert-manager for TLS.
+          </p>
+        </div>
+      </article>
+
+      <article class="job">
+        <p class="when">Oct 2025 – Dec 2025</p>
+        <div>
+          <h3>Cloud architect / AI platform</h3>
+          <p class="where">Thoughtworks · XConf AI Assistant, Cologne</p>
+          <p>
+            Hardened the AWS side of a production AI platform: WAF,
+            CloudFront, VPC controls, then ECS, ALB, Route 53, and IAM.
+            Worked on Bedrock, RAG, and MCP. The same kind of workload also
+            ran on Azure AI Foundry.
+          </p>
+        </div>
+      </article>
+
+      <article class="job">
+        <p class="when">Aug 2023 – Sep 2025</p>
+        <div>
+          <h3>Cloud engineer / tech lead</h3>
+          <p class="where">Thoughtworks · automotive, Cologne</p>
+          <p>
+            Led a 10-person infra team. Moved an EKS cluster, RDS, and 20+
+            services and frontends with no downtime, which cut about
+            $1M a year in AWS cost. Self-hosted GitHub runners on Kubernetes,
+            a Terraform self-service setup in Backstage, Karpenter instead of
+            fixed node groups, and Vault plus alerting tied to SLAs.
+          </p>
+        </div>
+      </article>
+
+      <article class="job">
+        <p class="when">Feb 2022 – Aug 2023</p>
+        <div>
+          <h3>Cloud engineer</h3>
+          <p class="where">Thoughtworks · automotive, Cologne</p>
+          <p>
+            Network path between on-prem and AWS (Transit Gateway, VPC
+            endpoints, Direct Connect). Pipelines in GitHub Actions and
+            Terraform. Vault for secrets. Some Lambda in Go. Also AKS and
+            a bit of GCP (Cloud Run, GKE, Cloud Storage).
+          </p>
+        </div>
+      </article>
+
+      <article class="job">
+        <p class="when">Sep 2017 – Jan 2022</p>
+        <div>
+          <h3>Cloud architect / DevOps</h3>
+          <p class="where">Infosys · automotive and telecom, Cologne and Chennai</p>
+          <p>
+            Docker on ECS and EKS, Terraform and Terragrunt, pipelines in
+            TeamCity and CodePipeline. Observability with AppDynamics,
+            Datadog, and EFK. On the solutioning team for a $50M deal; I
+            owned the cloud architecture in the proposal.
+          </p>
+        </div>
+      </article>
+
+      <article class="job">
+        <p class="when">Sep 2009 – Sep 2017</p>
+        <div>
+          <h3>Java backend developer</h3>
+          <p class="where">Cognizant · Chennai</p>
+          <p>
+            Enterprise Java services for education and media clients.
+            REST APIs, database work, and keeping those apps stable.
+          </p>
+        </div>
+      </article>
     </section>
 
     <section id="skills">
       <h2>Skills</h2>
+      <dl class="skills">
+        <div>
+          <dt>AWS</dt>
+          <dd>EKS, ECS, EC2, VPC, IAM, S3, Lambda, RDS, CloudFront, Route 53, ALB, Bedrock, WAF</dd>
+        </div>
+        <div>
+          <dt>Delivery</dt>
+          <dd>Terraform, Terragrunt, Helm, GitHub Actions, Argo CD, GitLab CI</dd>
+        </div>
+        <div>
+          <dt>Clusters</dt>
+          <dd>Kubernetes, Docker, Karpenter, vCluster, nginx, cert-manager</dd>
+        </div>
+        <div>
+          <dt>Other clouds</dt>
+          <dd>AKS, Azure DevOps, Azure AI Foundry, GKE, Cloud Run</dd>
+        </div>
+        <div>
+          <dt>Observability</dt>
+          <dd>Prometheus, Grafana, Thanos, CloudWatch, Datadog, AppDynamics</dd>
+        </div>
+        <div>
+          <dt>Security</dt>
+          <dd>IAM, Vault, KMS, Secrets Manager, network policy, RBAC</dd>
+        </div>
+        <div>
+          <dt>AI</dt>
+          <dd>Agents, RAG, Bedrock, OpenAI, Claude, FastAPI, MCP</dd>
+        </div>
+        <div>
+          <dt>Languages</dt>
+          <dd>Python, Java, Go, shell</dd>
+        </div>
+      </dl>
+
+      <h2 class="sub">Certifications</h2>
+      <ul class="certs">
+        <li>AWS Certified DevOps Engineer – Professional</li>
+        <li>AWS Certified Solutions Architect – Associate</li>
+        <li>AWS Certified Developer – Associate</li>
+      </ul>
+
+      <h2 class="sub">Education</h2>
+      <p class="edu">B.E., Anna University, Tamil Nadu · 2004 – 2008</p>
     </section>
 
     <section id="contact">
       <h2>Contact</h2>
+      <p class="lead">
+        Based in Cologne. Happy to talk about platform work, on-call, or
+        the LLM pieces above.
+      </p>
+      <p class="links">
+        <a href="mailto:arunr7787@gmail.com">arunr7787@gmail.com</a>
+        <a href="https://www.linkedin.com/in/arun7787">linkedin.com/in/arun7787</a>
+      </p>
     </section>
   </main>
+
+  <footer>
+    <div class="wrap">Arun Prakash Rajarajan</div>
+  </footer>
 </body>
 </html>
