@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python · Java · Go — Arun Prakash</title>
+  <meta name="description" content="Hands-on Python, Java, and Go: services, CLIs, Lambdas, agents, and enterprise backends I still write myself.">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=hanken-grotesk:400,500,600|jetbrains-mono:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-coding">
+  <div class="bg-glow" aria-hidden="true"></div>
+  <header>
+    <div class="shell bar">
+      <a class="brand" href="/">Arun Prakash</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/platform">AWS &amp; DevOps</a>
+        <a href="/kubernetes">Kubernetes</a>
+        <a href="/ai-infra">AI</a>
+        <a class="active" href="/coding">Code</a>
+        <a href="/reliability">Reliability</a>
+        <a href="/about">About</a>
+      </nav>
+      <a class="nav-cta" href="mailto:arunr7787@gmail.com">Get in touch</a>
+    </div>
+  </header>
+
+  <main class="shell page">
+    <p class="eyebrow">Python · Java · Go</p>
+    <h1>I still write the code</h1>
+    <p class="hero-lead">
+      Platform and AI work only stick if someone can open the editor and ship.
+      I am that person — services, CLIs, Lambdas, agents, and backends in
+      Python, Java, and Go, including production interfaces and ops tooling
+      I build and deploy myself.
+    </p>
+
+    <div class="impact-grid page-grid">
+      <article class="impact">
+        <p class="impact-stat">Python</p>
+        <h3>Services &amp; AI paths</h3>
+        <p>
+          FastAPI APIs and workers, RAG pipelines, LangGraph-style agents,
+          MCP tool bridges, automation, and AWS Lambda handlers. Primary
+          language for AI infra, LocalOps assistants, and the trading stack.
+        </p>
+      </article>
+      <article class="impact">
+        <p class="impact-stat">Go</p>
+        <h3>CLIs &amp; glue under pressure</h3>
+        <p>
+          Platform CLI and event-driven Lambdas (API Gateway → SQS fan-out).
+          Turned ordered cluster restart after a zone failure into a Go
+          subcommand teams can run when minutes matter.
+        </p>
+      </article>
+      <article class="impact">
+        <p class="impact-stat">Java</p>
+        <h3>~8 years of backends</h3>
+        <p>
+          Long Cognizant stretch building enterprise Java services — the
+          habits that still show up when I debug how apps behave on the
+          platform: clear boundaries, tests, and no magic in the hot path.
+        </p>
+      </article>
+    </div>
+
+    <section class="detail story">
+      <p class="eyebrow">Python</p>
+      <h2>Where most new code lands</h2>
+      <p class="prose">
+        FastAPI for HTTP services and internal tools. Retrieval and agents
+        over runbooks and strategy docs with pgvector. Structured outputs and
+        human approval before anything mutates a cluster. Terraform-deployed
+        Lambdas when the work is event-shaped. The independent trading /
+        AI platform on Hetzner is a Python stack end to end — API, workers,
+        embeddings, risk controls.
+      </p>
+      <p class="prose">
+        I also drive agentic coding loops in Python-heavy repos from always-on
+        servers (including from mobile): edit, test, restart, deploy — then
+        own the runtime when it breaks.
+      </p>
+    </section>
+
+    <section class="detail story">
+      <p class="eyebrow">Go</p>
+      <h2>Small binaries, sharp edges</h2>
+      <p class="prose">
+        Go for platform CLIs that validate cluster requests, talk to APIs,
+        and encode runbooks as commands. On the automotive AWS platform,
+        Go Lambdas handled validation and queue fan-out with tight IAM and
+        dead-letter paths. Cold starts stay honest with small binaries;
+        retries stay safe with idempotency.
+      </p>
+    </section>
+
+    <section class="detail story">
+      <p class="eyebrow">Java</p>
+      <h2>The foundation under the cloud work</h2>
+      <p class="prose">
+        Roughly eight years of Java at Cognizant before the cloud/platform
+        chapter — production backends, multithreading, builds that other
+        teams inherited. That history matters on a platform team: I can read
+        a service’s failure mode, not only the Deployment YAML around it.
+      </p>
+    </section>
+
+    <section class="detail">
+      <h2>How that shows up day to day</h2>
+      <div class="stack-panels">
+        <div>
+          <h3>Ship</h3>
+          <p>Services and UIs that are live in production — written, reviewed, deployed, and restarted by me, not only by a ticket.</p>
+        </div>
+        <div>
+          <h3>Automate</h3>
+          <p>CLIs and agents that encode the boring parts of platform and incident work so humans keep judgment, not toil.</p>
+        </div>
+        <div>
+          <h3>Debug</h3>
+          <p>From application code through IAM, networking, and nodes — because the stack is one system when users are down.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell foot">
+      <span>Arun Prakash</span>
+      <a href="/about">Next: About →</a>
+    </div>
+  </footer>
+</body>
+</html>

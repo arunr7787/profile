@@ -12,6 +12,7 @@ PAGES = {
     "platform": "platform.html",
     "kubernetes": "kubernetes.html",
     "ai-infra": "ai-infra.html",
+    "coding": "coding.html",
     "reliability": "reliability.html",
     "about": "about.html",
 }

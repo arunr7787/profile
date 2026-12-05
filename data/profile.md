@@ -1,8 +1,9 @@
 # Arun Prakash
 
-Senior engineer in Cologne for AWS platforms, DevOps delivery, Kubernetes
-fleets, and AI engineering. 17 years in IT. English fluent, German B1.
-Permanent residency. 3x AWS certified. Hands-on Python, Java, and Go.
+Senior hands-on engineer in Cologne for AWS platforms, DevOps delivery,
+Kubernetes fleets, and AI engineering — and a coder in Python, Java, and Go.
+17 years in IT (~8 years Java backends at Cognizant before cloud/platform).
+English fluent, German B1. Permanent residency. 3x AWS certified.
 Open to senior platform, DevOps, SRE, cloud, AI infra, and LLMOps roles in Germany.
 
 ## Contact
@@ -24,6 +25,21 @@ Kubernetes — 200+ cluster fleets, Argo CD ApplicationSets, Cluster API,
 vCluster, Karpenter, etcd ops, Prometheus/Thanos, on-call and zone recovery.
 AI engineering — LLMOps, agentic coding (cloud/local agents, local LLMs,
 mobile-driven remote deploy), MCP, RAG, LangGraph, production interfaces.
+Coding — hardcore hands-on Python (FastAPI, agents, Lambdas, automation),
+Go (platform CLIs, event-driven Lambdas, incident restart tooling), and
+Java (~8 years enterprise backends at Cognizant). Still writes and deploys
+production services and interfaces himself.
+
+## Coding
+
+Python is the primary language for new services and AI work: FastAPI APIs and
+workers, RAG pipelines, LangGraph-style agents, MCP bridges, AWS Lambda
+handlers, and the Hetzner trading/AI stack end to end.
+Go for platform CLIs (including ordered cluster restart after zone failure)
+and event-driven Lambdas (API Gateway, SQS fan-out, tight IAM, DLQs).
+Java: roughly eight years of production backends at Cognizant — multithreading,
+testable services, builds other teams inherited. That foundation still matters
+when debugging applications on the platforms he runs.
 
 ## Availability
 
@@ -162,8 +178,9 @@ Kubernetes at scale: fleet ops, GitOps, Prometheus, Grafana, Thanos, Vault, RBAC
 AI infra & LLMOps: GPU/on-prem LLMs, DGX-class / high-end NVIDIA capacity, Bedrock,
 OpenAI, Claude, Grok, Cursor, Claude Code, LangGraph, Langfuse, pgvector, RAG,
 agents, FastAPI, MCP, guardrails; remote agentic coding and deploy from mobile.
-Languages: strong hands-on Python (FastAPI, agents, automation), Go (platform CLIs, Lambda/ops tooling),
-and Java (years of enterprise backend delivery), plus shell.
+Languages: hardcore hands-on Python (FastAPI, agents, Lambdas, automation),
+Go (platform CLIs, Lambda/ops tooling, incident runbook commands),
+Java (~8 years Cognizant enterprise backends), plus shell.
 
 ## Certifications
 

@@ -26,6 +26,7 @@ def check_shared(html: str, errors: list, prefix: str = "") -> None:
         "AWS &amp; DevOps",
         "Kubernetes",
         ">AI</a>",
+        "Code",
         "Reliability",
         "About",
         'href="css/style.css"',
@@ -35,6 +36,7 @@ def check_shared(html: str, errors: list, prefix: str = "") -> None:
         'href="/platform"',
         'href="/kubernetes"',
         'href="/ai-infra"',
+        'href="/coding"',
         'href="/reliability"',
         'href="/about"',
     ):
@@ -54,13 +56,15 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
         'id="work"',
         'id="availability"',
         "Platforms that stay up",
+        "Python · Java · Go",
+        "hardcore",
         "~9 years AWS",
         "DevOps",
         "200+ K8s",
-        "AI in production",
         "LLMOps",
         "Cluster API",
-        "permanent residency",
+        "~8 years",
+        "Permanent residency",
         "github.com/arunr7787",
     ):
         if needle not in html:
@@ -146,6 +150,24 @@ def check_reliability(html: str, errors: list, prefix: str = "") -> None:
             errors.append(f"{p}reliability missing {needle}")
 
 
+def check_coding(html: str, errors: list, prefix: str = "") -> None:
+    p = f"{prefix}: " if prefix else ""
+    check_shared(html, errors, prefix)
+    for needle in (
+        "Python",
+        "Java",
+        "Go",
+        "FastAPI",
+        "Cognizant",
+        "~8 years",
+        "Lambda",
+        "CLI",
+        "I still write the code",
+    ):
+        if needle not in html:
+            errors.append(f"{p}coding missing {needle}")
+
+
 def check_about(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     check_shared(html, errors, prefix)
@@ -159,7 +181,8 @@ def check_about(html: str, errors: list, prefix: str = "") -> None:
         "AWS DevOps Professional",
         "Permanent residency",
         "Where I spend my time",
-        "AI engineering",
+        "Hardcore hands-on",
+        'href="/coding"',
     ):
         if needle not in html:
             errors.append(f"{p}about missing {needle}")
@@ -170,6 +193,7 @@ PAGE_CHECKS = {
     "/platform": check_platform,
     "/kubernetes": check_kubernetes,
     "/ai-infra": check_ai,
+    "/coding": check_coding,
     "/reliability": check_reliability,
     "/about": check_about,
 }
@@ -294,6 +318,7 @@ def check_app(errors: list) -> None:
             "Agentic engineering",
             "DevOps",
             "Kubernetes",
+            "Coding",
             "AWS high-profile delivery",
             "Azure and GCP",
         ):
@@ -302,7 +327,7 @@ def check_app(errors: list) -> None:
         joined = " ".join(c.get("text", "") for c in data.get("chunks", []))
         if "arunr7787@gmail.com" not in joined:
             errors.append("/api/chunks missing contact")
-        for word in ("AWS", "DevOps", "Kubernetes", "AI engineering"):
+        for word in ("AWS", "DevOps", "Kubernetes", "AI engineering", "Python", "Java", "Go", "Cognizant"):
             if word not in joined:
                 errors.append(f"/api/chunks missing balance signal {word}")
 
