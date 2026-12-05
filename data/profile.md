@@ -1,7 +1,8 @@
 # Arun Prakash
 
-Senior hands-on engineer in Cologne for AWS platforms, DevOps delivery,
-Kubernetes fleets, and AI engineering — and a coder in Python, Java, and Go.
+Cloud DevOps Platform Engineer and AI Engineer in Cologne. Cloud platforms on
+AWS (~9 years), Azure, and GCP; CI/CD, IaC, GitOps, FinOps; production AI.
+Strong hands-on Kubernetes (200+ clusters) and Python, Java, and Go.
 17 years in IT (~8 years Java backends at Cognizant before cloud/platform).
 English fluent, German B1. Permanent residency. 3x AWS certified.
 Open to senior platform, DevOps, SRE, cloud, AI infra, and LLMOps roles in Germany.

@@ -23,7 +23,7 @@ def check_shared(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     for needle in (
         "Arun Prakash",
-        "AWS &amp; DevOps",
+        "Cloud &amp; DevOps",
         "Kubernetes",
         ">AI</a>",
         "Code",
@@ -55,15 +55,15 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
         'id="top"',
         'id="work"',
         'id="availability"',
-        "Platforms that stay up",
-        "Python · Java · Go",
-        "hardcore",
-        "~9 years AWS",
-        "DevOps",
-        "200+ K8s",
+        "Cloud DevOps Platform Engineer",
+        "AI Engineer",
+        "AWS, Azure, and GCP",
+        "Core experience",
+        "Hands-on strengths",
+        "Kubernetes",
+        "Python, Java, and Go",
         "LLMOps",
         "Cluster API",
-        "~8 years",
         "Permanent residency",
         "github.com/arunr7787",
     ):
@@ -181,7 +181,7 @@ def check_about(html: str, errors: list, prefix: str = "") -> None:
         "AWS DevOps Professional",
         "Permanent residency",
         "Where I spend my time",
-        "Hardcore hands-on",
+        "Cloud DevOps Platform Engineer and AI Engineer",
         'href="/coding"',
     ):
         if needle not in html:
