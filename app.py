@@ -36,16 +36,10 @@ def _stub_answer(question: str, hits: list) -> str:
             "I could not match that to the profile yet. "
             "Try AWS, Kubernetes, DevOps, AI, Python, Java, or Go."
         )
-    top = hits[0]
-    snippet = " ".join(top["text"].split())
-    if len(snippet) > 320:
-        snippet = snippet[:317].rsplit(" ", 1)[0] + "…"
-    related = ", ".join(h["title"] for h in hits[1:])
-    lines = [f"From {top['title']}: {snippet}"]
-    if related:
-        lines.append(f"Also related: {related}.")
-    lines.append("Model-backed answers are next; this is a stub grounded on retrieved sections.")
-    return "\n\n".join(lines)
+    snippet = " ".join(hits[0]["text"].split())
+    if len(snippet) > 420:
+        snippet = snippet[:417].rsplit(" ", 1)[0] + "…"
+    return snippet
 
 
 @app.get("/health")

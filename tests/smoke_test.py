@@ -406,10 +406,13 @@ def check_app(errors: list) -> None:
         data = r.json()
         if not data.get("answer"):
             errors.append("/api/ask missing answer")
+        answer = data.get("answer", "")
+        for bad in ("Model-backed", "Also related:", "this is a stub", "stubbed"):
+            if bad in answer:
+                errors.append(f"/api/ask answer still has meta text: {bad}")
         if "sources" not in data:
             errors.append("/api/ask missing sources")
         elif data["sources"] and "Kubernetes" not in data["sources"][0].get("title", ""):
-            # soft: top source should usually be Kubernetes-related
             titles = [s.get("title") for s in data["sources"]]
             if not any("Kubernetes" in (t or "") for t in titles):
                 errors.append(f"/api/ask sources unexpected for k8s question: {titles}")
