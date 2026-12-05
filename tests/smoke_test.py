@@ -62,6 +62,11 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
         "Hands-on strengths",
         "Kubernetes",
         "Python, Java, and Go",
+        'id="code"',
+        "build-list",
+        "platform cluster",
+        "SQS fan-out",
+        "Cognizant",
         "LLMOps",
         "Cluster API",
         "Permanent residency",
@@ -154,15 +159,17 @@ def check_coding(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     check_shared(html, errors, prefix)
     for needle in (
-        "Python",
-        "Java",
-        "Go",
-        "FastAPI",
+        "What I have built in code",
+        "AI trading platform",
+        "Runbook author and evaluator agents",
+        "Cluster lifecycle CLI",
+        "platform cluster create",
+        "Zone-failure restart command",
+        "Automotive integration layer",
+        "SQS",
         "Cognizant",
-        "~8 years",
-        "Lambda",
-        "CLI",
-        "I still write the code",
+        "CompletableFuture",
+        "FastAPI",
     ):
         if needle not in html:
             errors.append(f"{p}coding missing {needle}")

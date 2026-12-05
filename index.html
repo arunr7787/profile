@@ -95,31 +95,53 @@
       </div>
     </section>
 
-    <section class="shell band">
+    <section class="shell band" id="code">
       <div class="band-head">
         <p class="eyebrow">Hands-on strengths</p>
-        <h2>Kubernetes and code</h2>
+        <h2>Kubernetes, Python, Java, and Go</h2>
       </div>
-      <div class="bento">
-        <a class="tile link-tile" href="/kubernetes">
-          <p class="tile-kicker">Kubernetes</p>
-          <h3>Fleet operations</h3>
-          <p>
-            200+ clusters with Argo CD ApplicationSets, Cluster API, vCluster,
-            Karpenter, Cilium, Prometheus/Thanos, and etcd recovery under
-            real incidents.
-          </p>
-        </a>
-        <a class="tile link-tile" href="/coding">
-          <p class="tile-kicker">Python · Java · Go</p>
-          <h3>Still in the editor</h3>
-          <p>
-            FastAPI services and agents in Python, platform CLIs and Lambdas
-            in Go, and ~8 years of enterprise Java backends. I write, deploy,
-            and debug the software myself.
-          </p>
-        </a>
+      <a class="tile link-tile tile-wide k8s-tile" href="/kubernetes">
+        <p class="tile-kicker">Kubernetes</p>
+        <h3>Fleet operations</h3>
+        <p>
+          200+ clusters with Argo CD ApplicationSets, Cluster API, vCluster,
+          Karpenter, Cilium, Prometheus/Thanos, and etcd recovery under real
+          incidents.
+        </p>
+      </a>
+      <div class="stack-panels lang-panels">
+        <div>
+          <h3>Python</h3>
+          <p class="lang-sub">Services, agents, automation</p>
+          <ul class="build-list">
+            <li>Trading platform: FastAPI and Pydantic API, broker integration, risk checks, RAG with pgvector</li>
+            <li>Runbook author and evaluator agents: FastAPI, LangGraph, Bedrock, Langfuse evals, MCP tools</li>
+            <li>AWS Lambda handlers behind API Gateway, deployed with Terraform</li>
+            <li>Production interfaces built and shipped with agentic coding</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Go</h3>
+          <p class="lang-sub">Platform tooling and event-driven services</p>
+          <ul class="build-list">
+            <li><span class="mono-inline">platform cluster</span> CLI: SSO login, schema-validated cluster requests, PR creation, OIDC kubeconfigs</li>
+            <li>Ordered cluster-restart command written after a datacenter zone power loss</li>
+            <li>Automotive integration layer: API Gateway, validation Lambdas, SQS fan-out and consumers</li>
+            <li>Vault authentication Lambda for a frontend</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Java</h3>
+          <p class="lang-sub">~8 years of backend engineering</p>
+          <ul class="build-list">
+            <li>Enterprise backend services at Cognizant, 2009–2017</li>
+            <li>Concurrent code with executors, CompletableFuture, and concurrent collections</li>
+            <li>JUnit-tested services built with Maven and Gradle</li>
+            <li>The base I still use to debug applications running on the platform</li>
+          </ul>
+        </div>
       </div>
+      <p class="band-more"><a href="/coding">More on what I built in each language →</a></p>
     </section>
 
     <section class="shell band proof-band">

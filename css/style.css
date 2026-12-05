@@ -488,6 +488,38 @@ h1 {
   grid-template-columns: 1fr 1fr;
 }
 
+.k8s-tile {
+  margin-bottom: 14px;
+}
+
+.lang-sub {
+  margin: -4px 0 12px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.build-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.build-list li + li {
+  margin-top: 8px;
+}
+
+.band-more {
+  margin: 18px 0 0;
+  font-size: 14px;
+}
+
+.band-more a {
+  text-decoration: none;
+}
+
 .stack-panels > div {
   padding: 20px;
   border: 1px solid var(--line);
