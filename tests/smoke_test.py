@@ -28,30 +28,32 @@ def check_html(html: str, errors: list, prefix: str = "") -> None:
         "RAG",
         "trading",
         'href="css/style.css"',
-        'id="work"',
-        'id="skills"',
-        'id="contact"',
+        'id="build"',
         'id="featured"',
+        'id="impact"',
+        'id="contact"',
         'id="top"',
         "mailto:arunr7787@gmail.com",
         "linkedin.com/in/arun7787",
-        "Thoughtworks",
-        "class=\"job\"",
-        "feature-card",
+        "feature",
+        "bento",
         "fonts.bunny.net",
-        "syne",
-        "ibm-plex-sans",
+        "hanken-grotesk",
+        "jetbrains-mono",
+        "Thoughtworks",
     ):
         if needle not in html:
             errors.append(f"{p}index missing {needle}")
     if "Rajarajan" in html:
         errors.append(f"{p}display still includes Rajarajan")
+    if "syne" in html.lower():
+        errors.append(f"{p}old Syne font still referenced")
 
     for href, section in (
-        ('href="#work"', 'id="work"'),
-        ('href="#skills"', 'id="skills"'),
-        ('href="#contact"', 'id="contact"'),
+        ('href="#build"', 'id="build"'),
         ('href="#featured"', 'id="featured"'),
+        ('href="#impact"', 'id="impact"'),
+        ('href="#contact"', 'id="contact"'),
         ('href="#top"', 'id="top"'),
     ):
         if href not in html:
@@ -64,15 +66,16 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     for needle in (
         "--bg:",
-        "--accent:",
-        "--font-display:",
-        ".job",
+        "--purple:",
+        "--font:",
         ".hero",
-        ".feature-card",
+        ".bento",
+        ".project-stage",
+        ".contact",
         "header",
         "@media",
         "position: sticky",
-        "@keyframes rise",
+        "@keyframes fade-up",
         "radial-gradient",
     ):
         if needle not in css:
