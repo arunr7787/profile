@@ -1,10 +1,15 @@
 :root {
-  --bg: #101114;
-  --card: #181a1f;
-  --line: #2c3038;
-  --text: #f2efe9;
-  --muted: #b4aea4;
-  --accent: #e4a15c;
+  --bg: #edf1f4;
+  --bg2: #f8fafb;
+  --surface: rgba(255, 255, 255, 0.72);
+  --line: #cfd8e0;
+  --text: #152033;
+  --muted: #5b6778;
+  --accent: #0d6b6e;
+  --accent-soft: rgba(13, 107, 110, 0.12);
+  --shadow: 0 18px 50px rgba(21, 32, 51, 0.06);
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Manrope", "Segoe UI", sans-serif;
 }
 
 * {
@@ -17,32 +22,39 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
   color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
   font-size: 17px;
-  line-height: 1.55;
+  line-height: 1.6;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(13, 107, 110, 0.12), transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, rgba(40, 70, 110, 0.1), transparent 50%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 48%, #eef2f5 100%);
+  background-attachment: fixed;
 }
 
 a {
   color: var(--accent);
+  text-underline-offset: 3px;
 }
 
 a:hover {
-  text-decoration: none;
+  text-decoration-thickness: 2px;
 }
 
 .wrap {
-  width: min(880px, calc(100% - 40px));
+  width: min(920px, calc(100% - 40px));
   margin: 0 auto;
 }
 
 header {
   position: sticky;
   top: 0;
-  background: rgba(16, 17, 20, 0.92);
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(10px);
+  z-index: 20;
+  background: rgba(237, 241, 244, 0.82);
+  border-bottom: 1px solid rgba(207, 216, 224, 0.8);
+  backdrop-filter: blur(14px);
 }
 
 .bar {
@@ -51,20 +63,25 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  padding: 14px 0;
+  padding: 16px 0;
 }
 
 .brand {
   color: var(--text);
   text-decoration: none;
+  font-family: var(--font-display);
   font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
 }
 
 nav a {
   color: var(--muted);
   text-decoration: none;
   margin-left: 18px;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.2s ease;
 }
 
 nav a:hover {
@@ -72,38 +89,59 @@ nav a:hover {
 }
 
 .intro {
-  padding: 64px 0 28px;
+  padding: 72px 0 36px;
   border-top: 0;
+  animation: rise 0.7s ease both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .kicker {
-  margin: 0 0 14px;
+  margin: 0 0 18px;
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
   color: var(--accent);
-  font-size: 14px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 h1 {
-  margin: 0 0 10px;
-  font-size: clamp(36px, 6vw, 52px);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   font-weight: 600;
 }
 
 .role {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   color: var(--muted);
+  font-size: 1.05rem;
+  font-weight: 500;
 }
 
 .lead {
-  max-width: 62ch;
-  margin: 0 0 14px;
+  max-width: 60ch;
+  margin: 0 0 16px;
+  font-size: 1.05rem;
 }
 
 .meta {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   color: var(--muted);
   font-size: 15px;
 }
@@ -114,29 +152,42 @@ h1 {
 
 .links a {
   margin-right: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(13, 107, 110, 0.35);
+}
+
+.links a:hover {
+  border-bottom-color: var(--accent);
 }
 
 .facts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 36px 0 0;
+  gap: 0;
+  margin: 40px 0 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .facts li {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px 16px 14px;
+  padding: 20px 18px 18px 0;
+  border-right: 1px solid var(--line);
+}
+
+.facts li:last-child {
+  border-right: 0;
+  padding-right: 0;
 }
 
 .facts strong {
   display: block;
-  font-size: 22px;
-  letter-spacing: -0.02em;
-  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
 }
 
 .facts span {
@@ -145,28 +196,28 @@ h1 {
 }
 
 section {
-  padding: 36px 0;
+  padding: 40px 0;
   border-top: 1px solid var(--line);
 }
 
 h2 {
-  margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--accent);
 }
 
 h2.sub {
-  margin-top: 32px;
+  margin-top: 36px;
 }
 
 .job {
   display: grid;
   grid-template-columns: 150px 1fr;
   gap: 8px 28px;
-  padding: 22px 0;
+  padding: 24px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -175,16 +226,17 @@ h2.sub {
 }
 
 .when {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .job h3 {
   margin: 0 0 2px;
-  font-size: 18px;
+  font-size: 1.15rem;
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .where {
@@ -199,19 +251,30 @@ h2.sub {
 
 .skills {
   margin: 8px 0 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 4px 18px;
+  box-shadow: var(--shadow);
 }
 
 .skills div {
   display: grid;
   grid-template-columns: 130px 1fr;
   gap: 12px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
+}
+
+.skills div:last-child {
+  border-bottom: 0;
 }
 
 .skills dt {
   margin: 0;
   color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .skills dd {
@@ -231,11 +294,15 @@ h2.sub {
   margin: 8px 0 0;
 }
 
+#contact .lead {
+  max-width: 48ch;
+}
+
 footer {
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 14px;
-  padding: 20px 0 40px;
+  padding: 22px 0 48px;
 }
 
 @media (max-width: 700px) {
@@ -245,8 +312,18 @@ footer {
     grid-template-columns: 1fr;
   }
 
+  .facts li {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 0;
+  }
+
+  .facts li:last-child {
+    border-bottom: 0;
+  }
+
   .intro {
-    padding-top: 40px;
+    padding-top: 48px;
   }
 
   nav a {

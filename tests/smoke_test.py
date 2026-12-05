@@ -34,6 +34,9 @@ def check_html(html: str, errors: list, prefix: str = "") -> None:
         "Thoughtworks",
         "class=\"facts\"",
         "class=\"job\"",
+        "fonts.bunny.net",
+        "fraunces",
+        "manrope",
     ):
         if needle not in html:
             errors.append(f"{p}index missing {needle}")
@@ -55,12 +58,15 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
     for needle in (
         "--bg:",
         "--accent:",
+        "--font-display:",
         ".job",
         ".facts",
         "header",
         ".intro",
         "@media",
         "position: sticky",
+        "@keyframes rise",
+        "radial-gradient",
     ):
         if needle not in css:
             errors.append(f"{p}css missing {needle}")
