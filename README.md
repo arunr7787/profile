@@ -11,6 +11,7 @@ Open http://localhost:8899 (or http://bots:8899 on Tailscale).
 
 Profile text lives in `data/profile.md` and is exposed as chunks at `/api/chunks`.
 `POST /api/retrieve` scores those chunks against a question and returns the top matches.
+`POST /api/ask` returns a stub answer grounded on those matches (home page chat UI).
 
 ## Checks
 

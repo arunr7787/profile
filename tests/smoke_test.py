@@ -73,6 +73,9 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
         "github.com/arunr7787",
         'id="path"',
         "Aug 2023–25",
+        'id="ask"',
+        'id="chat-form"',
+        "/api/ask",
     ):
         if needle not in html:
             errors.append(f"{p}home missing {needle}")
@@ -304,6 +307,14 @@ def check_live(base: str, errors: list) -> None:
         if payload.get("count", 0) < 1:
             errors.append("live /api/retrieve returned no chunks")
 
+    status, body, ctype = http_post(base, "/api/ask", {"question": "AWS EKS Terraform"})
+    if status != 200:
+        errors.append(f"live /api/ask -> {status}")
+    else:
+        payload = json.loads(body.decode())
+        if not payload.get("answer"):
+            errors.append("live /api/ask missing answer")
+
 
 def check_app(errors: list) -> None:
     client = TestClient(app)
@@ -387,6 +398,25 @@ def check_app(errors: list) -> None:
     r = client.post("/api/retrieve", json={"question": ""})
     if r.status_code == 200:
         errors.append("/api/retrieve empty question should fail validation")
+
+    r = client.post("/api/ask", json={"question": "Tell me about Kubernetes and Argo CD"})
+    if r.status_code != 200:
+        errors.append(f"/api/ask -> {r.status_code}")
+    else:
+        data = r.json()
+        if not data.get("answer"):
+            errors.append("/api/ask missing answer")
+        if "sources" not in data:
+            errors.append("/api/ask missing sources")
+        elif data["sources"] and "Kubernetes" not in data["sources"][0].get("title", ""):
+            # soft: top source should usually be Kubernetes-related
+            titles = [s.get("title") for s in data["sources"]]
+            if not any("Kubernetes" in (t or "") for t in titles):
+                errors.append(f"/api/ask sources unexpected for k8s question: {titles}")
+
+    r = client.post("/api/ask", json={"question": ""})
+    if r.status_code == 200:
+        errors.append("/api/ask empty question should fail validation")
 
 
 def main() -> int:

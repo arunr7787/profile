@@ -48,6 +48,7 @@
       <div class="hero-actions">
         <a class="btn primary" href="mailto:arunr7787@gmail.com">Email me</a>
         <a class="btn ghost" href="/platform">Cloud &amp; DevOps work</a>
+        <a class="btn ghost" href="#ask">Ask the profile</a>
         <a class="btn ghost" href="/ai-infra">AI work</a>
       </div>
       <div class="trust">
@@ -207,6 +208,34 @@
       </ol>
     </section>
 
+    <section class="shell band" id="ask">
+      <div class="band-head">
+        <p class="eyebrow">Ask the profile</p>
+        <h2>Questions about my experience</h2>
+        <p class="hero-lead">
+          Ask about cloud, Kubernetes, AI, or coding. Answers are stubbed from
+          matched profile sections for now.
+        </p>
+      </div>
+      <div class="chat" id="chat">
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <form class="chat-form" id="chat-form">
+          <label class="sr-only" for="chat-input">Your question</label>
+          <input
+            id="chat-input"
+            name="question"
+            type="text"
+            maxlength="2000"
+            autocomplete="off"
+            placeholder="e.g. What did you build with Go on AWS?"
+            required
+          >
+          <button class="btn primary" type="submit">Ask</button>
+        </form>
+        <p class="chat-hint" id="chat-hint" hidden></p>
+      </div>
+    </section>
+
     <section class="shell band fit-band" id="availability">
       <div class="fit-panel">
         <p class="eyebrow">Open to roles</p>
@@ -229,5 +258,55 @@
       <span>Cologne, Germany</span>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var form = document.getElementById("chat-form");
+      var input = document.getElementById("chat-input");
+      var log = document.getElementById("chat-log");
+      var hint = document.getElementById("chat-hint");
+      if (!form || !input || !log) return;
+
+      function addBubble(role, text) {
+        var el = document.createElement("div");
+        el.className = "chat-bubble " + role;
+        el.textContent = text;
+        log.appendChild(el);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var question = (input.value || "").trim();
+        if (!question) return;
+        input.value = "";
+        hint.hidden = true;
+        addBubble("user", question);
+        var btn = form.querySelector("button");
+        btn.disabled = true;
+
+        fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: question }),
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("ask failed");
+            return res.json();
+          })
+          .then(function (data) {
+            addBubble("bot", data.answer || "No answer.");
+          })
+          .catch(function () {
+            hint.textContent = "Could not reach the ask API. Try again in a moment.";
+            hint.hidden = false;
+          })
+          .finally(function () {
+            btn.disabled = false;
+            input.focus();
+          });
+      });
+    })();
+  </script>
 </body>
 </html>

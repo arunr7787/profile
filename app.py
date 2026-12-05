@@ -26,6 +26,28 @@ class RetrieveRequest(BaseModel):
     top_k: int = Field(default=3, ge=1, le=10)
 
 
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+
+
+def _stub_answer(question: str, hits: list) -> str:
+    if not hits:
+        return (
+            "I could not match that to the profile yet. "
+            "Try AWS, Kubernetes, DevOps, AI, Python, Java, or Go."
+        )
+    top = hits[0]
+    snippet = " ".join(top["text"].split())
+    if len(snippet) > 320:
+        snippet = snippet[:317].rsplit(" ", 1)[0] + "…"
+    related = ", ".join(h["title"] for h in hits[1:])
+    lines = [f"From {top['title']}: {snippet}"]
+    if related:
+        lines.append(f"Also related: {related}.")
+    lines.append("Model-backed answers are next; this is a stub grounded on retrieved sections.")
+    return "\n\n".join(lines)
+
+
 @app.get("/health")
 def health():
     return {"ok": True}
@@ -44,6 +66,19 @@ def retrieve_chunks(body: RetrieveRequest):
         "question": body.question.strip(),
         "count": len(items),
         "chunks": items,
+    }
+
+
+@app.post("/api/ask")
+def ask(body: AskRequest):
+    question = body.question.strip()
+    hits = retrieve(question, top_k=3)
+    return {
+        "question": question,
+        "answer": _stub_answer(question, hits),
+        "sources": [
+            {"id": h["id"], "title": h["title"], "score": h["score"]} for h in hits
+        ],
     }
 
 
