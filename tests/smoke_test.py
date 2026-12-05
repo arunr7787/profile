@@ -23,7 +23,10 @@ def check_html(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     for needle in (
         "Arun Prakash Rajarajan",
-        "Senior DevOps Platform Engineer",
+        "AI Engineer",
+        "LLMOps",
+        "RAG",
+        "trading",
         'href="css/style.css"',
         'id="work"',
         'id="skills"',
@@ -37,6 +40,7 @@ def check_html(html: str, errors: list, prefix: str = "") -> None:
         "fonts.bunny.net",
         "fraunces",
         "manrope",
+        "algorithmic trading",
     ):
         if needle not in html:
             errors.append(f"{p}index missing {needle}")
@@ -156,11 +160,11 @@ def check_app(errors: list) -> None:
         if data.get("count", 0) < 3:
             errors.append(f"/api/chunks count {data.get('count')}")
         titles = {c.get("title") for c in data.get("chunks", [])}
-        for want in ("Summary", "Skills", "Contact"):
+        for want in ("Summary", "Skills", "Contact", "Independent AI trading platform"):
             if want not in titles:
                 errors.append(f"/api/chunks missing title {want}")
         joined = " ".join(c.get("text", "") for c in data.get("chunks", []))
-        if "arunr7787@gmail.com" not in joined or "Kubernetes" not in joined:
+        if "arunr7787@gmail.com" not in joined or "RAG" not in joined:
             errors.append("/api/chunks missing profile content")
 
 
