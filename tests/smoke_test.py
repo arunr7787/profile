@@ -51,13 +51,13 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
     check_shared(html, errors, prefix)
     for needle in (
         'id="top"',
-        'id="pillars"',
+        'id="work"',
         'id="availability"',
-        "Four crafts",
+        "Platforms that stay up",
         "~9 years AWS",
         "DevOps",
         "200+ K8s",
-        "AI / agentic",
+        "AI in production",
         "LLMOps",
         "Cluster API",
         "permanent residency",
@@ -158,7 +158,7 @@ def check_about(html: str, errors: list, prefix: str = "") -> None:
         'id="contact"',
         "AWS DevOps Professional",
         "Permanent residency",
-        "Four areas",
+        "Where I spend my time",
         "AI engineering",
     ):
         if needle not in html:
@@ -302,7 +302,7 @@ def check_app(errors: list) -> None:
         joined = " ".join(c.get("text", "") for c in data.get("chunks", []))
         if "arunr7787@gmail.com" not in joined:
             errors.append("/api/chunks missing contact")
-        for word in ("AWS", "DevOps", "Kubernetes", "AI engineering", "Four pillars"):
+        for word in ("AWS", "DevOps", "Kubernetes", "AI engineering"):
             if word not in joined:
                 errors.append(f"/api/chunks missing balance signal {word}")
 

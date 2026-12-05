@@ -1,8 +1,8 @@
 # Arun Prakash
 
-Senior engineer in Cologne covering AWS, DevOps, Kubernetes, and AI engineering
-with equal weight. 17 years in IT. English fluent, German B1. Permanent residency.
-3x AWS certified. Hands-on Python, Java, and Go.
+Senior engineer in Cologne for AWS platforms, DevOps delivery, Kubernetes
+fleets, and AI engineering. 17 years in IT. English fluent, German B1.
+Permanent residency. 3x AWS certified. Hands-on Python, Java, and Go.
 Open to senior platform, DevOps, SRE, cloud, AI infra, and LLMOps roles in Germany.
 
 ## Contact
@@ -13,16 +13,17 @@ GitHub: https://github.com/arunr7787
 
 ## Summary
 
-Four pillars at medium depth, not one specialty with side labels:
+Designs and operates AWS platforms, DevOps delivery systems, Kubernetes
+fleets, and AI services in production.
 
-1. AWS — ~9 years multi-account platforms on high-profile programmes (OEM,
-   Infosys enterprise/~$50M, XConf AI on ECS); Azure (~1 yr) and GCP production.
-2. DevOps — GitHub Actions + ARC, GitOps, Backstage, Terragrunt, policy-as-code,
-   FinOps (~$1M/yr), tech lead of 10, DORA-minded delivery.
-3. Kubernetes — 200+ cluster fleets, Argo CD ApplicationSets, Cluster API,
-   vCluster, Karpenter, etcd ops, Prometheus/Thanos, on-call and zone recovery.
-4. AI engineering — LLMOps, agentic coding (cloud/local agents, local LLMs,
-   mobile-driven remote deploy), MCP, RAG, LangGraph, production interfaces.
+AWS — ~9 years multi-account platforms on high-profile programmes (OEM,
+Infosys enterprise/~$50M, XConf AI on ECS); Azure (~1 yr) and GCP production.
+DevOps — GitHub Actions + ARC, GitOps, Backstage, Terragrunt, policy-as-code,
+FinOps (~$1M/yr), tech lead of 10, DORA-minded delivery.
+Kubernetes — 200+ cluster fleets, Argo CD ApplicationSets, Cluster API,
+vCluster, Karpenter, etcd ops, Prometheus/Thanos, on-call and zone recovery.
+AI engineering — LLMOps, agentic coding (cloud/local agents, local LLMs,
+mobile-driven remote deploy), MCP, RAG, LangGraph, production interfaces.
 
 ## Availability
 
