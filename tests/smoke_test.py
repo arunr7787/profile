@@ -51,11 +51,15 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
     check_shared(html, errors, prefix)
     for needle in (
         'id="top"',
-        "200+ K8s clusters",
-        "Python · Java · Go",
-        "Datacenter",
+        'id="for-recruiters"',
+        "200+",
+        "permanent residency",
+        "~$1M",
+        "Karpenter",
         "DGX",
         "B100",
+        "github.com/arunr7787",
+        "For recruiters",
     ):
         if needle not in html:
             errors.append(f"{p}home missing {needle}")
@@ -64,7 +68,16 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
 def check_platform(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     check_shared(html, errors, prefix)
-    for needle in ("~$1M / yr", "Thoughtworks", "EKS", "Backstage", "Argo CD"):
+    for needle in (
+        "~$1M / yr",
+        "Thoughtworks",
+        "EKS",
+        "Backstage",
+        "Argo CD",
+        "Zero-downtime",
+        "Route53",
+        "vcluster",
+    ):
         if needle not in html:
             errors.append(f"{p}platform missing {needle}")
 
@@ -99,8 +112,11 @@ def check_about(html: str, errors: list, prefix: str = "") -> None:
         "Go",
         "Java",
         "linkedin.com/in/arun7787",
+        "github.com/arunr7787",
         'id="contact"',
         "AWS DevOps Professional",
+        "Permanent residency",
+        "How I work",
     ):
         if needle not in html:
             errors.append(f"{p}about missing {needle}")
@@ -125,6 +141,8 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
         ".bento",
         ".job",
         ".page",
+        ".proof-strip",
+        ".fit-panel",
         ".contact-block",
         "nav a.active",
         "header",
@@ -232,6 +250,7 @@ def check_app(errors: list) -> None:
             "Contact",
             "AI infrastructure",
             "Reliability and incidents",
+            "For recruiters",
         ):
             if want not in titles:
                 errors.append(f"/api/chunks missing title {want}")
@@ -242,6 +261,10 @@ def check_app(errors: list) -> None:
             errors.append("/api/chunks missing incident depth")
         if "Python" not in joined or "Go" not in joined or "Java" not in joined:
             errors.append("/api/chunks missing language depth")
+        if "permanent residency" not in joined.lower():
+            errors.append("/api/chunks missing residency signal")
+        if "Karpenter" not in joined or "$1M" not in joined:
+            errors.append("/api/chunks missing FinOps proof")
 
 
 def main() -> int:

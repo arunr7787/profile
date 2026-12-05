@@ -1,14 +1,15 @@
 # Arun Prakash
 
 Senior Platform / DevOps engineer and AI infrastructure engineer in Cologne, Germany.
-English fluent, German B1. 3x AWS certified.
-Open to platform, DevOps, AI infra, and LLMOps roles in Germany.
-Hands-on coding in Python, Java, and Go.
+17 years in IT. English fluent, German B1. Permanent residency in Germany.
+3x AWS certified. Hands-on coding in Python, Java, and Go.
+Open to senior platform, DevOps, SRE, AI infra, and LLMOps roles in Germany.
 
 ## Contact
 
 Email: arunr7787@gmail.com
 LinkedIn: https://www.linkedin.com/in/arun7787
+GitHub: https://github.com/arunr7787
 
 ## Summary
 
@@ -16,13 +17,24 @@ Production-grade engineer for AWS and Kubernetes platforms — including estates
 of 200+ clusters — and for AI infrastructure: GPU/on-prem LLM capacity, cloud
 model platforms, RAG services, and agents in real operating environments.
 Has led major production incidents with datacenter involvement and control-plane
-recovery. Positioned for Platform / DevOps / AI Infra roles, not AI-only slideware.
+recovery. Led a 10-person infra team; delivered ~$1M/year FinOps savings after
+a zero-downtime automotive EKS migration (~300 fewer nodes via Karpenter).
+Positioned for Platform / DevOps / AI Infra roles, not AI-only slideware.
+
+## For recruiters
+
+Strongest signals: EKS / fleet Kubernetes, AWS, GitOps (Argo CD), incidents at
+scale, FinOps, FastAPI + RAG / agents on real platforms.
+Location: Cologne; permanent residency; remote-friendly Germany roles.
+Not a fit for pure people-management with no engineering, or AI-only decks
+without production ownership.
 
 ## Reliability and incidents
 
 On-call for platform incidents across more than 200 Kubernetes clusters on a
 national energy data platform: control planes, etcd, nodes, networking,
 ingress, storage, observability, Argo CD, and shared dependencies.
+Security Champion practice: policy-as-code, image and admission guardrails.
 
 Notable incident: availability-zone / datacenter zone power loss took down
 roughly one third of nodes across the estate. Acted as incident commander.
@@ -54,8 +66,13 @@ with guardrails suitable for production use.
 Operates and standardizes large Kubernetes footprints, including environments
 measured in the hundreds of clusters, with GitOps, observability, and on-call practice.
 Deep AWS delivery: EKS, multi-account patterns, Terraform, CI/CD, security baselines,
-self-service platforms, and FinOps outcomes (including ~$1M/year savings from a
-zero-downtime automotive platform migration).
+self-service platforms (Backstage, vCluster sandboxes via CLI/PR), and FinOps
+outcomes (including ~$1M/year savings from a zero-downtime automotive platform
+migration and ~300 fewer nodes via Karpenter).
+
+Zero-downtime migration pattern: parallel Terraform-built cluster, dual-run from
+the same Git via Argo CD, Route53 weighted traffic shift watching 5xx/p95,
+RDS read-replica promotion, rollback by DNS weight in seconds.
 
 ## Current work
 
@@ -73,7 +90,7 @@ SRE and AI platform work, 2025–2026: energy platforms and XConf AI Assistant.
 Hardened AWS AI stacks (WAF, CloudFront, VPC, ECS, IAM), Bedrock, RAG, MCP, Azure AI Foundry.
 
 Cloud / DevOps tech lead, automotive, 2022–2025.
-Led 10-person infra team. Zero-downtime EKS + RDS migration of 20+ services.
+Led 10-person infra team. Zero-downtime EKS + RDS migration of ~30 services.
 Self-hosted GitHub runners, Backstage, Karpenter, Vault, FinOps.
 
 ## Earlier career

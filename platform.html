@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Platform &amp; DevOps — Arun Prakash</title>
-  <meta name="description" content="AWS, Kubernetes, GitOps, and platform engineering experience.">
+  <meta name="description" content="Zero-downtime EKS migration, ~$1M/yr FinOps, Karpenter, GitOps, and self-service platforms.">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=hanken-grotesk:400,500,600|jetbrains-mono:400,500" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -37,11 +37,11 @@
     <div class="impact-grid page-grid">
       <article class="impact">
         <p class="impact-stat">~$1M / yr</p>
-        <h3>Zero-downtime migration</h3>
+        <h3>FinOps with receipts</h3>
         <p>
-          Led EKS + RDS + 20–30 services/frontends cutover for an automotive
-          OEM at Thoughtworks — parallel clusters, weighted DNS, rehearsed
-          runbooks, full SLA.
+          Automotive OEM platform at Thoughtworks: Karpenter replaced bloated
+          node groups (~300 fewer nodes) plus rightsizing from real Prometheus
+          data — savings that stuck.
         </p>
       </article>
       <article class="impact">
@@ -56,11 +56,64 @@
         <p class="impact-stat">GitOps</p>
         <h3>Argo CD at fleet scale</h3>
         <p>
-          ApplicationSets across large cluster estates, sync waves, AppProjects,
-          and baselines that make drift visible as a Git diff.
+          ApplicationSets across 200+ clusters, sync waves, AppProjects, and
+          baselines that make drift visible as a Git diff.
         </p>
       </article>
     </div>
+
+    <section class="detail story">
+      <p class="eyebrow">Case study</p>
+      <h2>Zero-downtime EKS + RDS migration</h2>
+      <p class="prose">
+        Led cutover of ~30 microservices and frontends plus several RDS
+        databases from a legacy EKS cluster to a new platform for a major
+        automotive manufacturer — across dev, staging, and prod — with full
+        SLA and a rollback path measured in seconds. The new platform is what
+        unlocked the FinOps outcome above.
+      </p>
+      <div class="impact-grid page-grid">
+        <article class="impact">
+          <p class="impact-stat">Prepare</p>
+          <h3>Parallel platform</h3>
+          <p>
+            Inventory of services, DBs, queues, secrets, IAM, and external
+            deps. New cluster via Terraform (peered VPC, Karpenter, IRSA,
+            Vault, observability). One runbook rehearsed in lower envs first.
+          </p>
+        </article>
+        <article class="impact">
+          <p class="impact-stat">Shift</p>
+          <h3>Dual-run + DNS weights</h3>
+          <p>
+            Same Git source to both clusters via GitHub Actions and Argo CD.
+            Per-service Route53 weighted records (10 → 50 → 100) watching 5xx,
+            p95, and restarts. Async consumers moved one group at a time.
+          </p>
+        </article>
+        <article class="impact">
+          <p class="impact-stat">Data</p>
+          <h3>RDS replica promotion</h3>
+          <p>
+            Hard part done with read-replica promotion patterns and measured
+            cutovers — not a hope-and-pray dump. Rollback was DNS weight, not
+            a rebuild.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="detail">
+      <h2>Self-service that engineers actually use</h2>
+      <p class="prose">
+        On the energy platform, sandboxes are a PR or a CLI away:
+        <span class="mono-inline">platform cluster create --type vcluster …</span>
+        validates against a shared schema, opens the PR, and Argo CD
+        ApplicationSets land the vCluster plus baseline. OIDC kubeconfigs —
+        never a shared admin key. TTL jobs clean up. Physical clusters follow
+        the same Git path with platform review.
+      </p>
+    </section>
 
     <section class="detail">
       <h2>Selected delivery</h2>
@@ -71,10 +124,8 @@
           <p class="where">Thoughtworks · Cologne</p>
           <p>
             Hands-on lead for a 10-person infra team. Karpenter, Vault, FinOps
-            tagging and rightsizing, multi-account security. The migration work
-            was the hard production proof: inventory, dual-running, traffic
-            shift, RDS replica promotion, and rollback that was measured in
-            seconds when needed.
+            tagging and rightsizing, multi-account security. Migration and
+            cost work were the production proof — not a deck.
           </p>
         </div>
       </article>
