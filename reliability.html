@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reliability &amp; Incidents — Arun Prakash</title>
+  <meta name="description" content="On-call across 200+ Kubernetes clusters, datacenter incidents, and recovery.">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=hanken-grotesk:400,500,600|jetbrains-mono:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-reliability">
+  <div class="bg-glow" aria-hidden="true"></div>
+  <header>
+    <div class="shell bar">
+      <a class="brand" href="/">Arun Prakash</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/platform">Platform</a>
+        <a href="/ai-infra">AI infra</a>
+        <a class="active" href="/reliability">Reliability</a>
+        <a href="/about">About</a>
+      </nav>
+      <a class="nav-cta" href="mailto:arunr7787@gmail.com">Get in touch</a>
+    </div>
+  </header>
+
+  <main class="shell page">
+    <p class="eyebrow">Reliability · Incidents · Scale</p>
+    <h1>When hundreds of clusters go dark</h1>
+    <p class="hero-lead">
+      On the energy-sector platform I’m on rotation for platform-level
+      incidents across more than 200 Kubernetes clusters — control planes,
+      etcd, nodes, networking, ingress, storage, observability, Argo CD, and
+      shared dependencies. Users don’t care whose ticket it is; they care
+      that service returns.
+    </p>
+
+    <section class="detail story">
+      <p class="eyebrow">Case study</p>
+      <h2>Datacenter zone power loss</h2>
+      <p>
+        One availability zone in the data centre lost power. Roughly a third
+        of the nodes behind the 200+ cluster estate went with it. Detection
+        was immediate: node-down alerts across dozens of clusters, then the
+        Thanos view showing one zone dark. I took incident commander.
+      </p>
+      <div class="impact-grid page-grid">
+        <article class="impact">
+          <p class="impact-stat">Phase 1</p>
+          <h3>Stabilise what survived</h3>
+          <p>
+            Workloads with proper anti-affinity rescheduled. Several clusters
+            lost etcd quorum (control-plane members placed two-to-one into the
+            dark zone). We restored etcd from automated snapshots onto
+            surviving members.
+          </p>
+        </article>
+        <article class="impact">
+          <p class="impact-stat">Phase 2</p>
+          <h3>Bring the zone back</h3>
+          <p>
+            After ~three hours of power return: BMC out-of-band bring-up,
+            storage first, then control planes, then workers in batches so API
+            servers weren’t flooded — verifying each cluster through Argo CD
+            health before moving on.
+          </p>
+        </article>
+        <article class="impact">
+          <p class="impact-stat">After</p>
+          <h3>What we changed</h3>
+          <p>
+            One control-plane member per zone in Cluster API templates; etcd
+            backups every 15 minutes with restore drills; automated restart
+            order as a Go CLI runbook; quarterly zone-failure game days.
+            Actions closed within six weeks.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="detail">
+      <h2>How I run incidents</h2>
+      <p class="prose">
+        Detect → triage → mitigate → communicate → learn. Symptom-based SLO
+        alerts, clear severity from user impact, incident commander separate
+        from debuggers on Sev1/Sev2, fixed-cadence stakeholder updates, and a
+        blameless postmortem with owned actions. Mitigation before root cause:
+        rollback, fail over, scale, feature-flag off — restore service first.
+      </p>
+      <p class="prose">
+        Platform vs app ownership: I check capacity, taints, image pulls,
+        Vault secrets, NetworkPolicies, admission, and nodes before handing
+        off. If it’s application-side, the handover includes diagnosis, not
+        a shrug — and I stay until customer impact is mitigated.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell foot">
+      <span>Arun Prakash</span>
+      <a href="/about">Next: About →</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -18,52 +18,101 @@ from app import app
 
 LIVE_URL = "http://127.0.0.1:8899"
 
+PAGES = ("/", "/platform", "/ai-infra", "/reliability", "/about")
 
-def check_html(html: str, errors: list, prefix: str = "") -> None:
+
+def check_shared(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     for needle in (
         "Arun Prakash",
         "Platform",
-        "DevOps",
         "AI infra",
-        "Kubernetes",
-        "AWS",
-        "RAG",
-        "DGX",
-        "B100",
-        "clusters",
+        "Reliability",
+        "About",
         'href="css/style.css"',
-        'id="focus"',
-        'id="work"',
-        'id="infra"',
-        'id="skills"',
-        'id="contact"',
-        'id="top"',
         "mailto:arunr7787@gmail.com",
-        "linkedin.com/in/arun7787",
         "fonts.bunny.net",
         "hanken-grotesk",
-        "Thoughtworks",
+        'href="/platform"',
+        'href="/ai-infra"',
+        'href="/reliability"',
+        'href="/about"',
     ):
         if needle not in html:
-            errors.append(f"{p}index missing {needle}")
+            errors.append(f"{p}missing {needle}")
     if "Rajarajan" in html:
         errors.append(f"{p}display still includes Rajarajan")
     if 'id="featured"' in html:
         errors.append(f"{p}featured section should be removed")
 
-    for href, section in (
-        ('href="#focus"', 'id="focus"'),
-        ('href="#work"', 'id="work"'),
-        ('href="#infra"', 'id="infra"'),
-        ('href="#skills"', 'id="skills"'),
-        ('href="#contact"', 'id="contact"'),
-        ('href="#top"', 'id="top"'),
+
+def check_home(html: str, errors: list, prefix: str = "") -> None:
+    p = f"{prefix}: " if prefix else ""
+    check_shared(html, errors, prefix)
+    for needle in (
+        'id="top"',
+        "200+ K8s clusters",
+        "Python · Java · Go",
+        "Datacenter",
+        "DGX",
+        "B100",
     ):
-        if href not in html:
-            errors.append(f"{p}nav missing {href}")
-        elif section not in html:
-            errors.append(f"{p}nav {href} has no matching {section}")
+        if needle not in html:
+            errors.append(f"{p}home missing {needle}")
+
+
+def check_platform(html: str, errors: list, prefix: str = "") -> None:
+    p = f"{prefix}: " if prefix else ""
+    check_shared(html, errors, prefix)
+    for needle in ("~$1M / yr", "Thoughtworks", "EKS", "Backstage", "Argo CD"):
+        if needle not in html:
+            errors.append(f"{p}platform missing {needle}")
+
+
+def check_ai(html: str, errors: list, prefix: str = "") -> None:
+    p = f"{prefix}: " if prefix else ""
+    check_shared(html, errors, prefix)
+    for needle in ("DGX", "B100", "RAG", "Bedrock", "FastAPI"):
+        if needle not in html:
+            errors.append(f"{p}ai-infra missing {needle}")
+
+
+def check_reliability(html: str, errors: list, prefix: str = "") -> None:
+    p = f"{prefix}: " if prefix else ""
+    check_shared(html, errors, prefix)
+    for needle in (
+        "200 Kubernetes clusters",
+        "power loss",
+        "etcd",
+        "incident commander",
+        "data centre",
+    ):
+        if needle not in html:
+            errors.append(f"{p}reliability missing {needle}")
+
+
+def check_about(html: str, errors: list, prefix: str = "") -> None:
+    p = f"{prefix}: " if prefix else ""
+    check_shared(html, errors, prefix)
+    for needle in (
+        "Python",
+        "Go",
+        "Java",
+        "linkedin.com/in/arun7787",
+        'id="contact"',
+        "AWS DevOps Professional",
+    ):
+        if needle not in html:
+            errors.append(f"{p}about missing {needle}")
+
+
+PAGE_CHECKS = {
+    "/": check_home,
+    "/platform": check_platform,
+    "/ai-infra": check_ai,
+    "/reliability": check_reliability,
+    "/about": check_about,
+}
 
 
 def check_css(css: str, errors: list, prefix: str = "") -> None:
@@ -75,7 +124,9 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
         ".hero",
         ".bento",
         ".job",
-        ".contact",
+        ".page",
+        ".contact-block",
+        "nav a.active",
         "header",
         "@media",
         "position: sticky",
@@ -83,7 +134,6 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
     ):
         if needle not in css:
             errors.append(f"{p}css missing {needle}")
-    # keep purple as a light touch, not a purple theme flood
     if css.count("#") > 0 and "purple" in css.lower() and "--purple:" in css:
         errors.append(f"{p}old strong purple tokens still present")
 
@@ -114,13 +164,14 @@ def check_live(base: str, errors: list) -> None:
         if '"ok": true' not in text and '"ok":true' not in text:
             errors.append(f"live /health body {text}")
 
-    status, body, ctype = http_get(base, "/")
-    if status != 200:
-        errors.append(f"live GET / -> {status}")
-    else:
-        if "text/html" not in ctype:
-            errors.append(f"live / content-type {ctype}")
-        check_html(body.decode("utf-8", errors="replace"), errors, "live")
+    for path, checker in PAGE_CHECKS.items():
+        status, body, ctype = http_get(base, path)
+        if status != 200:
+            errors.append(f"live GET {path} -> {status}")
+        else:
+            if "text/html" not in ctype:
+                errors.append(f"live {path} content-type {ctype}")
+            checker(body.decode("utf-8", errors="replace"), errors, f"live {path}")
 
     status, body, ctype = http_get(base, "/css/style.css")
     if status != 200:
@@ -137,6 +188,8 @@ def check_live(base: str, errors: list) -> None:
         text = body.decode("utf-8", errors="replace")
         if '"count"' not in text or "Summary" not in text:
             errors.append("live /api/chunks missing expected fields")
+        if "etcd" not in text and "power" not in text:
+            errors.append("live /api/chunks missing incident content")
 
 
 def check_app(errors: list) -> None:
@@ -146,13 +199,14 @@ def check_app(errors: list) -> None:
     if r.status_code != 200 or r.json() != {"ok": True}:
         errors.append(f"/health -> {r.status_code} {r.text}")
 
-    r = client.get("/")
-    if r.status_code != 200:
-        errors.append(f"GET / -> {r.status_code}")
-    else:
-        if "text/html" not in r.headers.get("content-type", ""):
-            errors.append(f"/ content-type {r.headers.get('content-type')}")
-        check_html(r.text, errors)
+    for path, checker in PAGE_CHECKS.items():
+        r = client.get(path)
+        if r.status_code != 200:
+            errors.append(f"GET {path} -> {r.status_code}")
+        else:
+            if "text/html" not in r.headers.get("content-type", ""):
+                errors.append(f"{path} content-type {r.headers.get('content-type')}")
+            checker(r.text, errors, path)
 
     r = client.get("/css/style.css")
     if r.status_code != 200:
@@ -172,12 +226,22 @@ def check_app(errors: list) -> None:
         if data.get("count", 0) < 3:
             errors.append(f"/api/chunks count {data.get('count')}")
         titles = {c.get("title") for c in data.get("chunks", [])}
-        for want in ("Summary", "Skills", "Contact", "AI infrastructure"):
+        for want in (
+            "Summary",
+            "Skills",
+            "Contact",
+            "AI infrastructure",
+            "Reliability and incidents",
+        ):
             if want not in titles:
                 errors.append(f"/api/chunks missing title {want}")
         joined = " ".join(c.get("text", "") for c in data.get("chunks", []))
         if "arunr7787@gmail.com" not in joined or "Kubernetes" not in joined:
             errors.append("/api/chunks missing profile content")
+        if "etcd" not in joined or "200" not in joined:
+            errors.append("/api/chunks missing incident depth")
+        if "Python" not in joined or "Go" not in joined or "Java" not in joined:
+            errors.append("/api/chunks missing language depth")
 
 
 def main() -> int:

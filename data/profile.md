@@ -3,6 +3,7 @@
 Senior Platform / DevOps engineer and AI infrastructure engineer in Cologne, Germany.
 English fluent, German B1. 3x AWS certified.
 Open to platform, DevOps, AI infra, and LLMOps roles in Germany.
+Hands-on coding in Python, Java, and Go.
 
 ## Contact
 
@@ -11,10 +12,31 @@ LinkedIn: https://www.linkedin.com/in/arun7787
 
 ## Summary
 
-Production-grade engineer for AWS and Kubernetes platforms — including large
-cluster estates — and for AI infrastructure: GPU/on-prem LLM capacity, cloud
+Production-grade engineer for AWS and Kubernetes platforms — including estates
+of 200+ clusters — and for AI infrastructure: GPU/on-prem LLM capacity, cloud
 model platforms, RAG services, and agents in real operating environments.
-Positioned for Platform / DevOps / AI Infra roles, not AI-only slideware.
+Has led major production incidents with datacenter involvement and control-plane
+recovery. Positioned for Platform / DevOps / AI Infra roles, not AI-only slideware.
+
+## Reliability and incidents
+
+On-call for platform incidents across more than 200 Kubernetes clusters on a
+national energy data platform: control planes, etcd, nodes, networking,
+ingress, storage, observability, Argo CD, and shared dependencies.
+
+Notable incident: availability-zone / datacenter zone power loss took down
+roughly one third of nodes across the estate. Acted as incident commander.
+Restored etcd quorum from automated snapshots where control-plane members lost
+quorum; after power returned (~3 hours), brought systems back in order —
+storage, control planes, then workers in batches — verifying Argo CD health
+per cluster. Follow-ups: one control-plane member per zone in Cluster API
+templates, etcd backups every 15 minutes with restore drills, a Go CLI for
+ordered restart, and quarterly zone-failure game days. Actions closed within
+six weeks.
+
+Incident practice: detect → triage → mitigate → communicate → learn. Mitigation
+before root cause. Clear ownership split between platform and applications,
+with diagnosis handed over rather than a shrug.
 
 ## AI infrastructure
 
@@ -64,7 +86,8 @@ Cognizant Java backend, 2009–2017.
 AWS & DevOps: EKS, ECS, VPC, IAM, Terraform, GitHub Actions, Argo CD, Helm, Karpenter.
 Kubernetes at scale: fleet ops, GitOps, Prometheus, Grafana, Thanos, Vault, RBAC, network policy.
 AI infra & LLMOps: GPU/on-prem LLMs, DGX-class / high-end NVIDIA capacity, Bedrock, RAG, agents, FastAPI, MCP, guardrails.
-Languages: Python, Java, Go, shell.
+Languages: strong hands-on Python (FastAPI, agents, automation), Go (platform CLIs, Lambda/ops tooling),
+and Java (years of enterprise backend delivery), plus shell.
 
 ## Certifications
 

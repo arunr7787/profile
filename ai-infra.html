@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Infrastructure — Arun Prakash</title>
+  <meta name="description" content="GPU and LLM capacity, RAG, agents, and production AI platforms.">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=hanken-grotesk:400,500,600|jetbrains-mono:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-ai">
+  <div class="bg-glow" aria-hidden="true"></div>
+  <header>
+    <div class="shell bar">
+      <a class="brand" href="/">Arun Prakash</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/platform">Platform</a>
+        <a class="active" href="/ai-infra">AI infra</a>
+        <a href="/reliability">Reliability</a>
+        <a href="/about">About</a>
+      </nav>
+      <a class="nav-cta" href="mailto:arunr7787@gmail.com">Get in touch</a>
+    </div>
+  </header>
+
+  <main class="shell page">
+    <p class="eyebrow">AI infrastructure · LLMOps</p>
+    <h1>Models need platforms too</h1>
+    <p class="hero-lead">
+      I treat AI like production software: capacity, networking, secrets,
+      observability, and safe change. That covers cloud model platforms and
+      local / on-prem LLM stacks when the workload demands it.
+    </p>
+
+    <div class="impact-grid page-grid">
+      <article class="impact">
+        <p class="impact-stat">Hardware</p>
+        <h3>GPU &amp; local LLMs</h3>
+        <p>
+          Standing up local LLM environments and supporting procurement /
+          capacity thinking for production AI — including NVIDIA DGX-class
+          systems and high-end accelerators (B100-class considerations for
+          serious training and serving).
+        </p>
+      </article>
+      <article class="impact">
+        <p class="impact-stat">Serving</p>
+        <h3>RAG, agents, APIs</h3>
+        <p>
+          FastAPI services, retrieval pipelines, tool-using agents, Bedrock /
+          OpenAI / Claude paths, and guardrails so AI features behave like
+          supported products.
+        </p>
+      </article>
+      <article class="impact">
+        <p class="impact-stat">Ops AI</p>
+        <h3>Runbook agents</h3>
+        <p>
+          On the energy platform: FastAPI + RAG over runbooks for LocalOps,
+          plus agent workflows (author/evaluator patterns) with human approval
+          before anything changes a system.
+        </p>
+      </article>
+    </div>
+
+    <section class="detail">
+      <h2>Builds that show the stack</h2>
+      <article class="job">
+        <p class="when">2026</p>
+        <div>
+          <h3>Independent AI trading / strategy platform</h3>
+          <p>
+            Broker API integration, strategy execution, risk controls, LLM
+            draft/review with structured outputs, and RAG over strategy docs.
+            Compact end-to-end AI service path — still engineering first.
+          </p>
+        </div>
+      </article>
+      <article class="job">
+        <p class="when">2025</p>
+        <div>
+          <h3>Production AI assistant platform</h3>
+          <p>
+            Thoughtworks XConf AI Assistant: hardened AWS (WAF, CloudFront,
+            VPC, ECS, IAM), Bedrock, RAG, MCP, with Azure AI Foundry exposure.
+            Infra and model runtime owned together.
+          </p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell foot">
+      <span>Arun Prakash</span>
+      <a href="/reliability">Next: Reliability →</a>
+    </div>
+  </footer>
+</body>
+</html>
