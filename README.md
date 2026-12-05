@@ -1,19 +1,16 @@
 # Profile
 
-Personal site. Static HTML and CSS, no build step.
-
-Open `index.html` in a browser, or serve the folder:
+Personal site. FastAPI serves the static page.
 
 ```bash
-python3 -m http.server 8080
+python3 -m pip install -r requirements.txt
+python3 -m uvicorn app:app --host 0.0.0.0 --port 8899
 ```
 
-Then go to http://localhost:8080.
+Open http://localhost:8899 (or http://bots:8899 on Tailscale).
 
 ## Checks
 
 ```bash
 python3 tests/smoke_test.py
 ```
-
-Starts a short-lived local server and checks the home page, stylesheet, and a few content markers.

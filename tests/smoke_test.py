@@ -1,90 +1,66 @@
 #!/usr/bin/env python3
-"""Local smoke checks for the profile site."""
+"""Local smoke checks for the profile app."""
 
 from __future__ import annotations
 
-import http.client
-import http.server
-import socketserver
 import sys
-import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
+from fastapi.testclient import TestClient
 
-class QuietHandler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(ROOT), **kwargs)
-
-    def log_message(self, format, *args):
-        return
-
-
-def start_server():
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
-    port = httpd.server_address[1]
-    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
-    thread.start()
-    return httpd, port
-
-
-def get(port: int, path: str):
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-    conn.request("GET", path)
-    resp = conn.getresponse()
-    body = resp.read()
-    conn.close()
-    return resp.status, body
+from app import app
 
 
 def main() -> int:
     errors = []
-    httpd, port = start_server()
+    client = TestClient(app)
 
-    try:
-        status, body = get(port, "/")
-        if status != 200:
-            errors.append(f"GET / -> {status}, want 200")
-        html = body.decode("utf-8", errors="replace")
+    r = client.get("/health")
+    if r.status_code != 200 or r.json() != {"ok": True}:
+        errors.append(f"/health -> {r.status_code} {r.text}")
 
-        for needle in (
-            "Arun Prakash Rajarajan",
-            'href="css/style.css"',
-            'id="work"',
-            'id="skills"',
-            'id="contact"',
-            "mailto:arunr7787@gmail.com",
-        ):
-            if needle not in html:
-                errors.append(f"index missing: {needle}")
+    r = client.get("/")
+    if r.status_code != 200:
+        errors.append(f"GET / -> {r.status_code}")
+    html = r.text
 
-        for href, section in (
-            ('href="#work"', 'id="work"'),
-            ('href="#skills"', 'id="skills"'),
-            ('href="#contact"', 'id="contact"'),
-            ('href="#top"', 'id="top"'),
-        ):
-            if href not in html:
-                errors.append(f"nav missing {href}")
-            elif section not in html:
-                errors.append(f"nav {href} has no matching {section}")
+    for needle in (
+        "Arun Prakash Rajarajan",
+        'href="css/style.css"',
+        'id="work"',
+        'id="skills"',
+        'id="contact"',
+        "mailto:arunr7787@gmail.com",
+    ):
+        if needle not in html:
+            errors.append(f"index missing: {needle}")
 
-        status, body = get(port, "/css/style.css")
-        if status != 200:
-            errors.append(f"GET /css/style.css -> {status}, want 200")
-        css = body.decode("utf-8", errors="replace")
-        for needle in ("--bg:", "--accent:", ".job", "@media"):
-            if needle not in css:
-                errors.append(f"css missing: {needle}")
+    for href, section in (
+        ('href="#work"', 'id="work"'),
+        ('href="#skills"', 'id="skills"'),
+        ('href="#contact"', 'id="contact"'),
+        ('href="#top"', 'id="top"'),
+    ):
+        if href not in html:
+            errors.append(f"nav missing {href}")
+        elif section not in html:
+            errors.append(f"nav {href} has no matching {section}")
 
-        status, _ = get(port, "/no-such-page-xyz")
-        if status != 404:
-            errors.append(f"missing page -> {status}, want 404")
+    r = client.get("/css/style.css")
+    if r.status_code != 200:
+        errors.append(f"GET /css/style.css -> {r.status_code}")
+    css = r.text
+    for needle in ("--bg:", "--accent:", ".job", "@media"):
+        if needle not in css:
+            errors.append(f"css missing: {needle}")
 
-    finally:
-        httpd.shutdown()
-        httpd.server_close()
+    r = client.get("/no-such-page-xyz")
+    if r.status_code != 404:
+        errors.append(f"missing page -> {r.status_code}, want 404")
 
     if errors:
         print("FAIL")
