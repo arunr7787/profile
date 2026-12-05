@@ -70,6 +70,8 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
         "Cluster API",
         "Permanent residency",
         "github.com/arunr7787",
+        'id="path"',
+        "Aug 2023–25",
     ):
         if needle not in html:
             errors.append(f"{p}home missing {needle}")
@@ -184,6 +186,8 @@ def check_about(html: str, errors: list, prefix: str = "") -> None:
         "AWS DevOps Professional",
         "Permanent residency",
         "Where I spend my time",
+        'class="timeline"',
+        "Transit Gateway",
         "Cloud DevOps Platform Engineer and AI Engineer",
         'href="/coding"',
     ):
