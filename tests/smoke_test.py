@@ -59,6 +59,17 @@ def main() -> int:
             if needle not in html:
                 errors.append(f"index missing: {needle}")
 
+        for href, section in (
+            ('href="#work"', 'id="work"'),
+            ('href="#skills"', 'id="skills"'),
+            ('href="#contact"', 'id="contact"'),
+            ('href="#top"', 'id="top"'),
+        ):
+            if href not in html:
+                errors.append(f"nav missing {href}")
+            elif section not in html:
+                errors.append(f"nav {href} has no matching {section}")
+
         status, body = get(port, "/css/style.css")
         if status != 200:
             errors.append(f"GET /css/style.css -> {status}, want 200")
