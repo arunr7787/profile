@@ -161,9 +161,16 @@ and RAG over strategy docs — compact example of an AI service path on solid en
 SRE and AI platform work, 2025–2026: energy platforms and XConf AI Assistant.
 Hardened AWS AI stacks (WAF, CloudFront, VPC, ECS, IAM), Bedrock, RAG, MCP, Azure AI Foundry.
 
-Cloud / DevOps tech lead, automotive, 2022–2025.
+Cloud / DevOps tech lead, automotive platform, Aug 2023–2025.
+Took over a major platform project, hands-on across AWS and CI/CD (GitHub Actions, ARC runners).
 Led 10-person infra team. Zero-downtime EKS + RDS migration of ~30 services.
-Self-hosted GitHub runners, Backstage, Karpenter, Vault, FinOps.
+Backstage, Karpenter, Vault, FinOps.
+
+AWS networking and Go Lambdas, automotive, 2023.
+Transit Gateway and Direct Connect for hybrid connectivity; event-driven Go Lambdas.
+
+EKS infrastructure in Terraform, automotive, 2022.
+EKS-based AWS infrastructure for production applications.
 
 ## Earlier career
 
@@ -172,7 +179,7 @@ Cognizant Java backend, 2009–2017.
 
 ## Skills
 
-AWS & DevOps (~9 years): EKS, ECS, VPC, IAM/IRSA, RDS, Lambda, Terraform/Terragrunt,
+AWS & DevOps (~9 years): EKS, ECS, VPC, Transit Gateway, Direct Connect, IAM/IRSA, RDS, Lambda, Terraform/Terragrunt,
 GitHub Actions, Argo CD, Helm, Karpenter, multi-account.
 Azure (~1 year production): AKS, Azure DevOps Pipelines, Azure AI Foundry.
 GCP (production): GKE, Cloud Run, Cloud Storage.
