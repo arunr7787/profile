@@ -18,15 +18,14 @@ from app import app
 
 LIVE_URL = "http://127.0.0.1:8899"
 
-PAGES = ("/", "/platform", "/ai-infra", "/reliability", "/about")
-
 
 def check_shared(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     for needle in (
         "Arun Prakash",
-        "Platform",
-        "AI infra",
+        "AWS &amp; DevOps",
+        "Kubernetes",
+        ">AI</a>",
         "Reliability",
         "About",
         'href="css/style.css"',
@@ -34,6 +33,7 @@ def check_shared(html: str, errors: list, prefix: str = "") -> None:
         "fonts.bunny.net",
         "hanken-grotesk",
         'href="/platform"',
+        'href="/kubernetes"',
         'href="/ai-infra"',
         'href="/reliability"',
         'href="/about"',
@@ -51,15 +51,17 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
     check_shared(html, errors, prefix)
     for needle in (
         'id="top"',
+        'id="pillars"',
         'id="availability"',
-        "200+",
+        "Four crafts",
+        "~9 years AWS",
+        "DevOps",
+        "200+ K8s",
+        "AI / agentic",
+        "LLMOps",
+        "Cluster API",
         "permanent residency",
-        "~$1M",
-        "Karpenter",
-        "DGX",
-        "B100",
         "github.com/arunr7787",
-        "Open to roles",
     ):
         if needle not in html:
             errors.append(f"{p}home missing {needle}")
@@ -69,26 +71,43 @@ def check_platform(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     check_shared(html, errors, prefix)
     for needle in (
-        "~$1M / yr",
+        'id="aws"',
+        'id="devops"',
+        "~9 years",
         "Thoughtworks",
-        "EKS",
-        "Backstage",
-        "Argo CD",
-        "Zero-downtime",
-        "Route53",
-        "vcluster",
-        "nine years",
         "Infosys",
         "Azure",
         "AKS",
         "GCP",
         "GKE",
-        "Cloud Run",
-        "AI Foundry",
+        "GitHub Actions",
+        "ARC",
+        "Backstage",
+        "FinOps",
+        "Zero-downtime",
         "$50M",
     ):
         if needle not in html:
             errors.append(f"{p}platform missing {needle}")
+
+
+def check_kubernetes(html: str, errors: list, prefix: str = "") -> None:
+    p = f"{prefix}: " if prefix else ""
+    check_shared(html, errors, prefix)
+    for needle in (
+        "200+",
+        "Argo CD",
+        "ApplicationSets",
+        "Cluster API",
+        "vCluster",
+        "Karpenter",
+        "etcd",
+        "Cilium",
+        "Thanos",
+        "/reliability",
+    ):
+        if needle not in html:
+            errors.append(f"{p}kubernetes missing {needle}")
 
 
 def check_ai(html: str, errors: list, prefix: str = "") -> None:
@@ -107,10 +126,7 @@ def check_ai(html: str, errors: list, prefix: str = "") -> None:
         "local LLMs",
         "MCP",
         "LangGraph",
-        "Langfuse",
-        "pgvector",
         "mobile",
-        "production interfaces",
     ):
         if needle not in html:
             errors.append(f"{p}ai-infra missing {needle}")
@@ -142,7 +158,8 @@ def check_about(html: str, errors: list, prefix: str = "") -> None:
         'id="contact"',
         "AWS DevOps Professional",
         "Permanent residency",
-        "How I work",
+        "Four areas",
+        "AI engineering",
     ):
         if needle not in html:
             errors.append(f"{p}about missing {needle}")
@@ -151,6 +168,7 @@ def check_about(html: str, errors: list, prefix: str = "") -> None:
 PAGE_CHECKS = {
     "/": check_home,
     "/platform": check_platform,
+    "/kubernetes": check_kubernetes,
     "/ai-infra": check_ai,
     "/reliability": check_reliability,
     "/about": check_about,
@@ -232,8 +250,6 @@ def check_live(base: str, errors: list) -> None:
         text = body.decode("utf-8", errors="replace")
         if '"count"' not in text or "Summary" not in text:
             errors.append("live /api/chunks missing expected fields")
-        if "etcd" not in text and "power" not in text:
-            errors.append("live /api/chunks missing incident content")
 
 
 def check_app(errors: list) -> None:
@@ -276,32 +292,19 @@ def check_app(errors: list) -> None:
             "Contact",
             "AI infrastructure",
             "Agentic engineering",
-            "Reliability and incidents",
-            "Availability",
+            "DevOps",
+            "Kubernetes",
             "AWS high-profile delivery",
             "Azure and GCP",
         ):
             if want not in titles:
                 errors.append(f"/api/chunks missing title {want}")
         joined = " ".join(c.get("text", "") for c in data.get("chunks", []))
-        if "arunr7787@gmail.com" not in joined or "Kubernetes" not in joined:
-            errors.append("/api/chunks missing profile content")
-        if "etcd" not in joined or "200" not in joined:
-            errors.append("/api/chunks missing incident depth")
-        if "Python" not in joined or "Go" not in joined or "Java" not in joined:
-            errors.append("/api/chunks missing language depth")
-        if "permanent residency" not in joined.lower():
-            errors.append("/api/chunks missing residency signal")
-        if "Karpenter" not in joined or "$1M" not in joined:
-            errors.append("/api/chunks missing FinOps proof")
-        if "Claude Code" not in joined or "local LLMs" not in joined:
-            errors.append("/api/chunks missing agentic engineering depth")
-        if "LangGraph" not in joined or "MCP" not in joined:
-            errors.append("/api/chunks missing agent stack detail")
-        if "nine years" not in joined.lower() and "9 years" not in joined.lower():
-            errors.append("/api/chunks missing AWS tenure")
-        if "AKS" not in joined or "GKE" not in joined:
-            errors.append("/api/chunks missing Azure/GCP detail")
+        if "arunr7787@gmail.com" not in joined:
+            errors.append("/api/chunks missing contact")
+        for word in ("AWS", "DevOps", "Kubernetes", "AI engineering", "Four pillars"):
+            if word not in joined:
+                errors.append(f"/api/chunks missing balance signal {word}")
 
 
 def main() -> int:

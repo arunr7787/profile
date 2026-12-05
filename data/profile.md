@@ -1,9 +1,9 @@
 # Arun Prakash
 
-Senior Platform / DevOps engineer and AI infrastructure engineer in Cologne, Germany.
-17 years in IT. English fluent, German B1. Permanent residency in Germany.
-3x AWS certified. Hands-on coding in Python, Java, and Go.
-Open to senior platform, DevOps, SRE, AI infra, and LLMOps roles in Germany.
+Senior engineer in Cologne covering AWS, DevOps, Kubernetes, and AI engineering
+with equal weight. 17 years in IT. English fluent, German B1. Permanent residency.
+3x AWS certified. Hands-on Python, Java, and Go.
+Open to senior platform, DevOps, SRE, cloud, AI infra, and LLMOps roles in Germany.
 
 ## Contact
 
@@ -13,13 +13,16 @@ GitHub: https://github.com/arunr7787
 
 ## Summary
 
-Production-grade engineer with about nine years of AWS across high-profile
-programmes (automotive OEM platforms, large Infosys enterprise/telecom-shaped
-delivery, production AI on ECS), Kubernetes estates of 200+ clusters, and AI
-infrastructure. Also roughly one year of production Azure (AKS, Azure DevOps,
-AI Foundry) and GCP (GKE, Cloud Run, Cloud Storage). Led a 10-person infra
-team; ~$1M/year FinOps after zero-downtime EKS migration. Major incident
-command with datacenter involvement.
+Four pillars at medium depth, not one specialty with side labels:
+
+1. AWS — ~9 years multi-account platforms on high-profile programmes (OEM,
+   Infosys enterprise/~$50M, XConf AI on ECS); Azure (~1 yr) and GCP production.
+2. DevOps — GitHub Actions + ARC, GitOps, Backstage, Terragrunt, policy-as-code,
+   FinOps (~$1M/yr), tech lead of 10, DORA-minded delivery.
+3. Kubernetes — 200+ cluster fleets, Argo CD ApplicationSets, Cluster API,
+   vCluster, Karpenter, etcd ops, Prometheus/Thanos, on-call and zone recovery.
+4. AI engineering — LLMOps, agentic coding (cloud/local agents, local LLMs,
+   mobile-driven remote deploy), MCP, RAG, LangGraph, production interfaces.
 
 ## Availability
 
@@ -101,16 +104,26 @@ Roughly one year of production Azure at Thoughtworks: AKS, Azure DevOps
 Pipelines, Azure AI Foundry. Production GCP: GKE, Cloud Run, Cloud Storage.
 Portable habits: Terraform per provider, Kubernetes as portability layer, GitOps.
 
-## Kubernetes and AWS at scale
+## DevOps
 
-Operates and standardizes large Kubernetes footprints, including environments
-measured in the hundreds of clusters, with GitOps, observability, and on-call practice.
-Deep AWS delivery: EKS, multi-account patterns, Terraform, CI/CD, security baselines,
-self-service platforms (Backstage, vCluster sandboxes via CLI/PR), and FinOps
-outcomes (including ~$1M/year savings from a zero-downtime automotive platform
-migration and ~300 fewer nodes via Karpenter).
+Standard GitHub Actions platform with reusable workflows, Trivy/Checkov, ECR
+SHA tags, OIDC to AWS. Self-hosted ARC runners on Kubernetes. Argo CD GitOps
+for apps; Terraform plan-in-PR / apply-on-merge for infra; Terragrunt for
+multi-account trees. Backstage / Service Catalog self-service. FinOps tags,
+Kubecost, Infracost, Budgets. Gatekeeper and Checkov policy-as-code. DORA
+instrumentation (e.g. Sleuth) used to cut lead time via ARC and pipeline splits.
+Tech lead of a 10-person infra team at Thoughtworks.
 
-Zero-downtime migration pattern: parallel Terraform-built cluster, dual-run from
+## Kubernetes
+
+Fleet of 200+ clusters (physical + vCluster) on an energy data platform.
+Argo CD ApplicationSets, sync waves, AppProjects. Cluster API for physical
+clusters; vCluster sandboxes via CLI/PR with OIDC kubeconfigs and TTL cleanup.
+Karpenter NodePools on EKS (general, GPU, Spot). Cilium, cert-manager,
+ingress-nginx or AWS LB Controller. Prometheus, Grafana, Thanos. etcd backup
+and restore under incident load. See Reliability section for zone power-loss.
+
+Zero-downtime EKS migration pattern: parallel Terraform cluster, dual-run from
 the same Git via Argo CD, Route53 weighted traffic shift watching 5xx/p95,
 RDS read-replica promotion, rollback by DNS weight in seconds.
 

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kubernetes — Arun Prakash</title>
+  <meta name="description" content="Kubernetes at fleet scale: 200+ clusters, Argo CD, Cluster API, vCluster, Karpenter, etcd, observability.">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=hanken-grotesk:400,500,600|jetbrains-mono:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-kubernetes">
+  <div class="bg-glow" aria-hidden="true"></div>
+  <header>
+    <div class="shell bar">
+      <a class="brand" href="/">Arun Prakash</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/platform">AWS &amp; DevOps</a>
+        <a class="active" href="/kubernetes">Kubernetes</a>
+        <a href="/ai-infra">AI</a>
+        <a href="/reliability">Reliability</a>
+        <a href="/about">About</a>
+      </nav>
+      <a class="nav-cta" href="mailto:arunr7787@gmail.com">Get in touch</a>
+    </div>
+  </header>
+
+  <main class="shell page">
+    <p class="eyebrow">Kubernetes · Fleet · GitOps</p>
+    <h1>Clusters as a product,<br>not a ticket queue</h1>
+    <p class="hero-lead">
+      I operate Kubernetes as a platform: from single EKS estates to fleets
+      of 200+ clusters with GitOps baselines, self-service sandboxes, node
+      autoscaling, and on-call ownership of control planes — including etcd
+      restore after real datacenter failure.
+    </p>
+
+    <div class="impact-grid page-grid">
+      <article class="impact">
+        <p class="impact-stat">200+</p>
+        <h3>Fleet operations</h3>
+        <p>
+          Energy-sector estate mixing physical clusters and vCluster
+          sandboxes. On-call for nodes, networking, ingress, storage,
+          observability, and shared dependencies.
+        </p>
+      </article>
+      <article class="impact">
+        <p class="impact-stat">GitOps</p>
+        <h3>Argo CD at scale</h3>
+        <p>
+          ApplicationSets per cluster and app, sync waves, AppProjects,
+          self-heal. Drift is a Git diff; rollback is a revert. Management
+          cluster registers targets as they are born.
+        </p>
+      </article>
+      <article class="impact">
+        <p class="impact-stat">Nodes</p>
+        <h3>Karpenter &amp; CAPI</h3>
+        <p>
+          Karpenter NodePools (general, GPU, Spot) on EKS; Cluster API
+          templates for physical clusters — including topology that keeps
+          control-plane members zone-diverse after a hard lesson.
+        </p>
+      </article>
+    </div>
+
+    <section class="detail">
+      <h2>What I actually run</h2>
+      <div class="stack-panels page-grid">
+        <div>
+          <h3>Workloads &amp; policy</h3>
+          <p>
+            Deployments and StatefulSets (Prometheus, Thanos, Vault, vCluster
+            control planes), HPA, PDBs, NetworkPolicies, OPA Gatekeeper,
+            ResourceQuotas, IRSA / OIDC identity — no cluster-admin by default.
+          </p>
+        </div>
+        <div>
+          <h3>Networking &amp; ingress</h3>
+          <p>
+            Cilium, cert-manager, ingress-nginx in private fleets; AWS Load
+            Balancer Controller / ALB on EKS. Path from DNS → LB → Service →
+            ready endpoints is something I debug under pressure.
+          </p>
+        </div>
+        <div>
+          <h3>Observe &amp; recover</h3>
+          <p>
+            Prometheus, Grafana, Thanos, Fluent Bit / EFK, audit-minded access.
+            etcd snapshots and restore drills. See the
+            <a href="/reliability">datacenter zone power-loss case</a> for
+            incident depth.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail">
+      <h2>Self-service clusters</h2>
+      <p class="prose">
+        Sandboxes via PR or CLI
+        (<span class="mono-inline">platform cluster create --type vcluster …</span>):
+        schema validation, Argo CD ApplicationSets install the vCluster and
+        platform baseline, OIDC kubeconfig — never a shared admin key. TTL
+        cleanup. Physical clusters use the same Git path with platform review.
+      </p>
+    </section>
+
+    <section class="detail">
+      <h2>Where it shows up</h2>
+      <article class="job">
+        <p class="when">2025–</p>
+        <div>
+          <h3>Energy data platform</h3>
+          <p>200+ clusters, Argo CD, Thanos, Security Champion path, LocalOps agents over runbooks.</p>
+        </div>
+      </article>
+      <article class="job">
+        <p class="when">2022–25</p>
+        <div>
+          <h3>Automotive EKS platform</h3>
+          <p>Thoughtworks — Karpenter, zero-downtime cluster migration, ARC runners on Kubernetes, Gatekeeper.</p>
+        </div>
+      </article>
+      <article class="job">
+        <p class="when">2017–22</p>
+        <div>
+          <h3>ECS / EKS delivery</h3>
+          <p>Infosys — container platforms for large client programmes, Terraform-driven environments.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell foot">
+      <span>Arun Prakash</span>
+      <a href="/ai-infra">Next: AI →</a>
+    </div>
+  </footer>
+</body>
+</html>

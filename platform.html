@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Platform &amp; Cloud — Arun Prakash</title>
-  <meta name="description" content="Nine years AWS across high-profile platforms, plus production Azure and GCP. EKS, FinOps, GitOps, multi-account.">
+  <title>AWS &amp; DevOps — Arun Prakash</title>
+  <meta name="description" content="Nine years AWS on high-profile programmes plus DevOps delivery: CI/CD, GitOps, FinOps, self-service. Azure and GCP production.">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=hanken-grotesk:400,500,600|jetbrains-mono:400,500" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -16,8 +16,9 @@
       <a class="brand" href="/">Arun Prakash</a>
       <nav>
         <a href="/">Home</a>
-        <a class="active" href="/platform">Platform</a>
-        <a href="/ai-infra">AI infra</a>
+        <a class="active" href="/platform">AWS &amp; DevOps</a>
+        <a href="/kubernetes">Kubernetes</a>
+        <a href="/ai-infra">AI</a>
         <a href="/reliability">Reliability</a>
         <a href="/about">About</a>
       </nav>
@@ -26,92 +27,108 @@
   </header>
 
   <main class="shell page">
-    <p class="eyebrow">Platform · DevOps · Multi-cloud</p>
-    <h1>AWS at the centre.<br>Azure and GCP in production too.</h1>
+    <p class="eyebrow">AWS · DevOps · Multi-cloud</p>
+    <h1>Cloud platforms and the path to production</h1>
     <p class="hero-lead">
-      About nine years designing and operating AWS platforms for large,
-      high-visibility programmes — automotive OEM estates, telecom and
-      enterprise delivery, production AI on ECS — plus roughly a year of
-      production Azure and GCP work. Landing zones, Kubernetes, GitOps,
-      CI/CD, security, FinOps, and self-service.
+      Two equal halves of the same job: build AWS (and multi-cloud) estates
+      that hold up under scrutiny, and run DevOps so teams ship safely —
+      pipelines, GitOps, self-service, FinOps, and security as code.
     </p>
 
-    <div class="impact-grid page-grid">
-      <article class="impact">
-        <p class="impact-stat">~9 yrs</p>
-        <h3>AWS depth</h3>
-        <p>
-          Multi-account platforms with EKS/ECS, VPC, IAM/IRSA, RDS, Lambda,
-          Route53, CloudFront, WAF, Terraform/Terragrunt — rebuilt as code,
-          not pets.
-        </p>
-      </article>
-      <article class="impact">
-        <p class="impact-stat">~$1M / yr</p>
-        <h3>FinOps with receipts</h3>
-        <p>
-          Automotive OEM at Thoughtworks: Karpenter cut ~300 nodes, plus
-          rightsizing and Savings Plans — savings that stuck on a live estate.
-        </p>
-      </article>
-      <article class="impact">
-        <p class="impact-stat">Azure · GCP</p>
-        <h3>Production, not labs</h3>
-        <p>
-          About a year of Azure (AKS, Azure DevOps, AI Foundry) and GCP
-          (GKE, Cloud Run, Cloud Storage) on real programmes — portable
-          platform habits across clouds.
-        </p>
-      </article>
-    </div>
-
-    <section class="detail story">
+    <section id="aws" class="detail story">
       <p class="eyebrow">AWS</p>
-      <h2>High-profile programmes, not side projects</h2>
+      <h2>~9 years on high-profile programmes</h2>
       <p class="prose">
-        Most of my AWS work sits on large client platforms where downtime,
-        cost, and security are board-visible. A sample of what that looked like
-        in practice:
+        Multi-account AWS for work that is board-visible: automotive OEM
+        platforms, large enterprise/telecom-shaped delivery, and production
+        AI on ECS. Also about a year of production Azure and GCP alongside.
       </p>
       <div class="impact-grid page-grid">
         <article class="impact">
           <p class="impact-stat">OEM</p>
-          <h3>Automotive cloud platform</h3>
+          <h3>Automotive AWS platform</h3>
           <p>
-            Thoughtworks tech lead for a 10-person infra team. Multi-account
-            AWS, EKS with Karpenter, Vault, ALB ingress, IRSA, OIDC into
-            clusters, Gatekeeper policy, GitHub Actions ARC, Backstage.
-            Zero-downtime migration of ~30 services + RDS; ~$1M/year FinOps.
+            Thoughtworks tech lead (10 people). Multi-account EKS, Karpenter,
+            Vault, IRSA, ALB ingress, Gatekeeper. Zero-downtime migration of
+            ~30 services + RDS; ~$1M/year FinOps.
           </p>
         </article>
         <article class="impact">
           <p class="impact-stat">Enterprise</p>
           <h3>Infosys cloud delivery</h3>
           <p>
-            Cloud architect / DevOps across automotive and telecom-shaped
-            programmes. ECS and EKS, Terraform/Terragrunt multi-account trees,
-            CI/CD, SSM patching and Session Manager, observability.
-            Solutioning on a ~$50M engagement that had to survive procurement
-            and delivery.
+            Cloud architect / DevOps, 2017–22. ECS/EKS, Terragrunt trees,
+            CI/CD, SSM. Solutioning on a ~$50M engagement across automotive
+            and telecom-shaped programmes.
           </p>
         </article>
         <article class="impact">
           <p class="impact-stat">AI on AWS</p>
           <h3>XConf assistant path</h3>
           <p>
-            Hardened production AI stack: WAF, CloudFront, VPC, ECS, IAM,
-            Bedrock, RAG, Guardrails, MCP. Same AWS discipline as the platform
-            work — blast radius and identity first.
+            WAF, CloudFront, VPC, ECS, IAM, Bedrock, RAG, Guardrails, MCP —
+            production AI with the same identity and blast-radius rules.
+          </p>
+        </article>
+      </div>
+      <div class="stack-panels">
+        <div>
+          <h3>AWS surface</h3>
+          <p>VPC, IAM/IRSA, EKS, ECS, RDS, S3, Lambda, API Gateway, SQS, Route53, CloudFront, WAF, CloudWatch, Cost Explorer / CUR / Budgets</p>
+        </div>
+        <div>
+          <h3>Azure (~1 yr prod)</h3>
+          <p>AKS, Azure DevOps Pipelines, Azure AI Foundry on live programmes</p>
+        </div>
+        <div>
+          <h3>GCP (prod)</h3>
+          <p>GKE, Cloud Run, Cloud Storage — enough delivery to move clouds without starting over</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="devops" class="detail story">
+      <p class="eyebrow">DevOps</p>
+      <h2>Delivery systems teams actually use</h2>
+      <p class="prose">
+        DevOps for me is the product path: standard pipelines, GitOps deploys,
+        self-service platforms, and cost/security feedback in the same PR —
+        measured with DORA-style outcomes where it helps.
+      </p>
+      <div class="impact-grid page-grid">
+        <article class="impact">
+          <p class="impact-stat">CI/CD</p>
+          <h3>GitHub Actions + ARC</h3>
+          <p>
+            Reusable workflows: test, Trivy/Checkov, immutable ECR images,
+            OIDC to AWS (no long-lived keys). Self-hosted ARC runners on
+            Kubernetes cut queue time roughly in half on the OEM platform.
+          </p>
+        </article>
+        <article class="impact">
+          <p class="impact-stat">GitOps</p>
+          <h3>Argo CD + Terraform</h3>
+          <p>
+            App deploys via kustomize overlays Argo CD watches; infra via
+            plan-in-PR / apply-on-merge. Terragrunt when account/env trees
+            would otherwise copy-paste themselves to death.
+          </p>
+        </article>
+        <article class="impact">
+          <p class="impact-stat">Platform</p>
+          <h3>Self-service + FinOps</h3>
+          <p>
+            Backstage / Service Catalog, golden Terraform modules, tag
+            enforcement, Kubecost, Infracost in PRs. FinOps that stuck:
+            ~$1M/year after Karpenter, rightsizing, Savings Plans.
           </p>
         </article>
       </div>
       <p class="prose">
-        Day-to-day AWS surface: VPC design across accounts, IAM and IRSA,
-        EKS node fleets (Karpenter NodePools including GPU and Spot), ECS
-        where teams want less Kubernetes surface, RDS Multi-AZ and replicas,
-        S3, Lambda/API Gateway/SQS event paths (including Go Lambdas),
-        CloudWatch plus Prometheus/Grafana where the estate needs it,
-        Cost Explorer / CUR / Budgets / Kubecost for FinOps.
+        Also: trunk-based flow with CODEOWNERS, prod environments with
+        required reviewers, policy-as-code (Gatekeeper, Checkov), Security
+        Champion habits, and DORA instrumentation (e.g. Sleuth) when lead
+        time and change-fail rate need a shared language with leadership.
       </p>
     </section>
 
@@ -119,87 +136,10 @@
       <p class="eyebrow">Case study</p>
       <h2>Zero-downtime EKS + RDS migration</h2>
       <p class="prose">
-        Led cutover of ~30 microservices and frontends plus several RDS
-        databases from a legacy EKS cluster to a new platform for a major
-        automotive manufacturer — across dev, staging, and prod — with full
-        SLA and a rollback path measured in seconds. The new platform is what
-        unlocked the FinOps outcome above.
-      </p>
-      <div class="impact-grid page-grid">
-        <article class="impact">
-          <p class="impact-stat">Prepare</p>
-          <h3>Parallel platform</h3>
-          <p>
-            Inventory of services, DBs, queues, secrets, IAM, and external
-            deps. New cluster via Terraform (peered VPC, Karpenter, IRSA,
-            Vault, observability). One runbook rehearsed in lower envs first.
-          </p>
-        </article>
-        <article class="impact">
-          <p class="impact-stat">Shift</p>
-          <h3>Dual-run + DNS weights</h3>
-          <p>
-            Same Git source to both clusters via GitHub Actions and Argo CD.
-            Per-service Route53 weighted records (10 → 50 → 100) watching 5xx,
-            p95, and restarts. Async consumers moved one group at a time.
-          </p>
-        </article>
-        <article class="impact">
-          <p class="impact-stat">Data</p>
-          <h3>RDS replica promotion</h3>
-          <p>
-            Hard part done with read-replica promotion patterns and measured
-            cutovers — not a hope-and-pray dump. Rollback was DNS weight, not
-            a rebuild.
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <section class="detail">
-      <h2>Azure and GCP in production</h2>
-      <p class="prose">
-        AWS is where I have the deepest scars, but I am not single-cloud.
-        At Thoughtworks I spent about a year on Azure and GCP production
-        work alongside the AWS programmes.
-      </p>
-      <div class="stack-panels page-grid">
-        <div>
-          <h3>Azure (~1 year)</h3>
-          <p>
-            AKS for Kubernetes workloads, Azure DevOps Pipelines for delivery,
-            and Azure AI Foundry for model/platform exposure on AI work —
-            same identity, networking, and release discipline as on AWS.
-          </p>
-        </div>
-        <div>
-          <h3>GCP (production)</h3>
-          <p>
-            GKE for cluster workloads, Cloud Run for lighter services, Cloud
-            Storage for object data. Enough real delivery to move between
-            clouds without relearning platform engineering from zero.
-          </p>
-        </div>
-        <div>
-          <h3>What transfers</h3>
-          <p>
-            Terraform modules with a stable interface per provider, Kubernetes
-            as the portability layer, GitOps for desired state, and FinOps /
-            IAM habits that do not care which logo is on the console.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="detail">
-      <h2>Self-service that engineers actually use</h2>
-      <p class="prose">
-        On the energy platform, sandboxes are a PR or a CLI away:
-        <span class="mono-inline">platform cluster create --type vcluster …</span>
-        validates against a shared schema, opens the PR, and Argo CD
-        ApplicationSets land the vCluster plus baseline. OIDC kubeconfigs —
-        never a shared admin key. TTL jobs clean up. Physical clusters follow
-        the same Git path with platform review.
+        Parallel Terraform platform, dual-run from the same Git, Route53
+        weighted shifts (10 → 50 → 100) watching 5xx/p95, RDS replica
+        promotion, rollback by DNS weight in seconds. Full SLA on a major
+        automotive cutover — the platform that unlocked the FinOps outcome.
       </p>
     </section>
 
@@ -210,12 +150,7 @@
         <div>
           <h3>Tech lead · Automotive cloud platform</h3>
           <p class="where">Thoughtworks · Cologne</p>
-          <p>
-            Hands-on lead for a 10-person infra team on a high-profile OEM
-            AWS estate. Also Azure (AKS, Azure DevOps, AI Foundry) and GCP
-            (GKE, Cloud Run, Cloud Storage) on production programmes in the
-            same period.
-          </p>
+          <p>AWS OEM estate + Azure/GCP production programmes. Hands-on lead for 10 infra engineers.</p>
         </div>
       </article>
       <article class="job">
@@ -223,11 +158,7 @@
         <div>
           <h3>Cloud architect / DevOps</h3>
           <p class="where">Infosys</p>
-          <p>
-            Multi-year AWS delivery across large client programmes
-            (automotive and telecom-shaped). ECS/EKS, Terraform/Terragrunt,
-            CI/CD, observability. Solutioning on a ~$50M engagement.
-          </p>
+          <p>Multi-year AWS delivery; ~$50M engagement solutioning; ECS/EKS and Terragrunt at scale.</p>
         </div>
       </article>
     </section>
@@ -236,7 +167,7 @@
   <footer>
     <div class="shell foot">
       <span>Arun Prakash</span>
-      <a href="/ai-infra">Next: AI infra →</a>
+      <a href="/kubernetes">Next: Kubernetes →</a>
     </div>
   </footer>
 </body>

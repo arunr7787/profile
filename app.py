@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent
 
 PAGES = {
     "platform": "platform.html",
+    "kubernetes": "kubernetes.html",
     "ai-infra": "ai-infra.html",
     "reliability": "reliability.html",
     "about": "about.html",

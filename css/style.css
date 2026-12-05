@@ -484,6 +484,10 @@ h1 {
   gap: 14px;
 }
 
+.stack-panels-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
 .stack-panels > div {
   padding: 20px;
   border: 1px solid var(--line);
@@ -543,6 +547,7 @@ footer {
   .bento,
   .impact-grid,
   .stack-panels,
+  .stack-panels-2,
   .proof-strip {
     grid-template-columns: 1fr 1fr;
   }
@@ -573,6 +578,7 @@ footer {
   .bento,
   .impact-grid,
   .stack-panels,
+  .stack-panels-2,
   .proof-strip {
     grid-template-columns: 1fr;
   }
