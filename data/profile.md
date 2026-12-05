@@ -26,8 +26,8 @@ Kubernetes — 200+ cluster fleets, Argo CD ApplicationSets, Cluster API,
 vCluster, Karpenter, etcd ops, Prometheus/Thanos, on-call and zone recovery.
 AI engineering — LLMOps, agentic coding (cloud/local agents, local LLMs,
 mobile-driven remote deploy), MCP, RAG, LangGraph, production interfaces.
-Coding — hardcore hands-on Python (FastAPI, agents, Lambdas, automation),
-Go (platform CLIs, event-driven Lambdas, incident restart tooling), and
+Coding — hands-on Python (FastAPI, agents, Lambdas, automation),
+Go (platform CLIs, event-driven Lambdas), and
 Java (~8 years enterprise backends at Cognizant). Still writes and deploys
 production services and interfaces himself.
 
@@ -36,7 +36,7 @@ production services and interfaces himself.
 Python is the primary language for new services and AI work: FastAPI APIs and
 workers, RAG pipelines, LangGraph-style agents, MCP bridges, AWS Lambda
 handlers, and the Hetzner trading/AI stack end to end.
-Go for platform CLIs (including ordered cluster restart after zone failure)
+Go for platform CLIs (cluster lifecycle: vCluster and Cluster API requests)
 and event-driven Lambdas (API Gateway, SQS fan-out, tight IAM, DLQs).
 Java: roughly eight years of production backends at Cognizant — multithreading,
 testable services, builds other teams inherited. That foundation still matters
@@ -64,8 +64,8 @@ Restored etcd quorum from automated snapshots where control-plane members lost
 quorum; after power returned (~3 hours), brought systems back in order —
 storage, control planes, then workers in batches — verifying Argo CD health
 per cluster. Follow-ups: one control-plane member per zone in Cluster API
-templates, etcd backups every 15 minutes with restore drills, a Go CLI for
-ordered restart, and quarterly zone-failure game days. Actions closed within
+templates, etcd backups every 15 minutes with restore drills, the restart
+order automated as a runbook, and quarterly zone-failure game days. Actions closed within
 six weeks.
 
 Incident practice: detect → triage → mitigate → communicate → learn. Mitigation
@@ -180,7 +180,7 @@ AI infra & LLMOps: GPU/on-prem LLMs, DGX-class / high-end NVIDIA capacity, Bedro
 OpenAI, Claude, Grok, Cursor, Claude Code, LangGraph, Langfuse, pgvector, RAG,
 agents, FastAPI, MCP, guardrails; remote agentic coding and deploy from mobile.
 Languages: hardcore hands-on Python (FastAPI, agents, Lambdas, automation),
-Go (platform CLIs, Lambda/ops tooling, incident runbook commands),
+Go (platform CLIs, Lambda/ops tooling),
 Java (~8 years Cognizant enterprise backends), plus shell.
 
 ## Certifications

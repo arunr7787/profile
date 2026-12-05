@@ -164,7 +164,6 @@ def check_coding(html: str, errors: list, prefix: str = "") -> None:
         "Runbook author and evaluator agents",
         "Cluster lifecycle CLI",
         "platform cluster create",
-        "Zone-failure restart command",
         "Automotive integration layer",
         "SQS",
         "Cognizant",
