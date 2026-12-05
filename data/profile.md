@@ -13,22 +13,22 @@ GitHub: https://github.com/arunr7787
 
 ## Summary
 
-Production-grade engineer for AWS and Kubernetes platforms — including estates
-of 200+ clusters — and for AI infrastructure: GPU/on-prem LLM capacity, cloud
-model platforms, RAG services, and agents in real operating environments.
-Has led major production incidents with datacenter involvement and control-plane
-recovery. Led a 10-person infra team; delivered ~$1M/year FinOps savings after
-a zero-downtime automotive EKS migration (~300 fewer nodes via Karpenter).
-Positioned for Platform / DevOps / AI Infra roles, not AI-only slideware.
+Production-grade engineer with about nine years of AWS across high-profile
+programmes (automotive OEM platforms, large Infosys enterprise/telecom-shaped
+delivery, production AI on ECS), Kubernetes estates of 200+ clusters, and AI
+infrastructure. Also roughly one year of production Azure (AKS, Azure DevOps,
+AI Foundry) and GCP (GKE, Cloud Run, Cloud Storage). Led a 10-person infra
+team; ~$1M/year FinOps after zero-downtime EKS migration. Major incident
+command with datacenter involvement.
 
 ## Availability
 
 Open to senior Platform, DevOps, SRE, Cloud, AI Infra, and LLMOps roles in
 Germany (Cologne or remote-friendly). Permanent residency.
-Focus: EKS / fleet Kubernetes, AWS, GitOps (Argo CD), incidents at scale,
-FinOps, agentic engineering (cloud + local agents, local LLMs, MCP, RAG),
-production AI interfaces. Hands-on engineering ownership over pure people
-management or AI-only decks without production responsibility.
+Focus: multi-account AWS on high-profile programmes, EKS / fleet Kubernetes,
+Azure and GCP production, GitOps (Argo CD), incidents at scale, FinOps,
+agentic engineering, production AI interfaces. Hands-on engineering ownership
+over pure people management or AI-only decks without production responsibility.
 
 ## Reliability and incidents
 
@@ -81,6 +81,26 @@ OpenAI/Claude APIs, Terraform + GitHub Actions.
 XConf AI Assistant: AWS (WAF, CloudFront, VPC, ECS, IAM), Bedrock, RAG,
 Guardrails, MCP, Azure AI Foundry.
 
+## AWS high-profile delivery
+
+About nine years of AWS. High-visibility programmes include:
+- Thoughtworks automotive OEM platform: multi-account EKS, Karpenter, Vault,
+  IRSA, Gatekeeper, GitHub Actions ARC, Backstage; tech lead of 10; zero-downtime
+  migration of ~30 services + RDS; ~$1M/year FinOps (~300 fewer nodes).
+- Infosys cloud architect/DevOps (2017–22): ECS/EKS, Terraform/Terragrunt,
+  multi-account trees, CI/CD, SSM; automotive and telecom-shaped delivery;
+  solutioning on a ~$50M engagement.
+- XConf AI Assistant: WAF, CloudFront, VPC, ECS, IAM, Bedrock, RAG, MCP.
+
+Day-to-day AWS: VPC, IAM/IRSA, EKS, ECS, RDS, S3, Lambda/API Gateway/SQS,
+Route53, CloudFront, WAF, CloudWatch, Cost Explorer/CUR/Budgets/Kubecost.
+
+## Azure and GCP
+
+Roughly one year of production Azure at Thoughtworks: AKS, Azure DevOps
+Pipelines, Azure AI Foundry. Production GCP: GKE, Cloud Run, Cloud Storage.
+Portable habits: Terraform per provider, Kubernetes as portability layer, GitOps.
+
 ## Kubernetes and AWS at scale
 
 Operates and standardizes large Kubernetes footprints, including environments
@@ -120,7 +140,10 @@ Cognizant Java backend, 2009–2017.
 
 ## Skills
 
-AWS & DevOps: EKS, ECS, VPC, IAM, Terraform, GitHub Actions, Argo CD, Helm, Karpenter.
+AWS & DevOps (~9 years): EKS, ECS, VPC, IAM/IRSA, RDS, Lambda, Terraform/Terragrunt,
+GitHub Actions, Argo CD, Helm, Karpenter, multi-account.
+Azure (~1 year production): AKS, Azure DevOps Pipelines, Azure AI Foundry.
+GCP (production): GKE, Cloud Run, Cloud Storage.
 Kubernetes at scale: fleet ops, GitOps, Prometheus, Grafana, Thanos, Vault, RBAC, network policy.
 AI infra & LLMOps: GPU/on-prem LLMs, DGX-class / high-end NVIDIA capacity, Bedrock,
 OpenAI, Claude, Grok, Cursor, Claude Code, LangGraph, Langfuse, pgvector, RAG,

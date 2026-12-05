@@ -77,6 +77,15 @@ def check_platform(html: str, errors: list, prefix: str = "") -> None:
         "Zero-downtime",
         "Route53",
         "vcluster",
+        "nine years",
+        "Infosys",
+        "Azure",
+        "AKS",
+        "GCP",
+        "GKE",
+        "Cloud Run",
+        "AI Foundry",
+        "$50M",
     ):
         if needle not in html:
             errors.append(f"{p}platform missing {needle}")
@@ -269,6 +278,8 @@ def check_app(errors: list) -> None:
             "Agentic engineering",
             "Reliability and incidents",
             "Availability",
+            "AWS high-profile delivery",
+            "Azure and GCP",
         ):
             if want not in titles:
                 errors.append(f"/api/chunks missing title {want}")
@@ -287,6 +298,10 @@ def check_app(errors: list) -> None:
             errors.append("/api/chunks missing agentic engineering depth")
         if "LangGraph" not in joined or "MCP" not in joined:
             errors.append("/api/chunks missing agent stack detail")
+        if "nine years" not in joined.lower() and "9 years" not in joined.lower():
+            errors.append("/api/chunks missing AWS tenure")
+        if "AKS" not in joined or "GKE" not in joined:
+            errors.append("/api/chunks missing Azure/GCP detail")
 
 
 def main() -> int:
