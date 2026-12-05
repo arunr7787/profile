@@ -3,8 +3,9 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
-from knowledge import load_chunks
+from knowledge import load_chunks, retrieve
 
 ROOT = Path(__file__).resolve().parent
 
@@ -20,6 +21,11 @@ PAGES = {
 app = FastAPI()
 
 
+class RetrieveRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    top_k: int = Field(default=3, ge=1, le=10)
+
+
 @app.get("/health")
 def health():
     return {"ok": True}
@@ -29,6 +35,16 @@ def health():
 def chunks():
     items = load_chunks()
     return {"count": len(items), "chunks": items}
+
+
+@app.post("/api/retrieve")
+def retrieve_chunks(body: RetrieveRequest):
+    items = retrieve(body.question, top_k=body.top_k)
+    return {
+        "question": body.question.strip(),
+        "count": len(items),
+        "chunks": items,
+    }
 
 
 @app.get("/")

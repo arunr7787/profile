@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import http.client
+import json
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -243,6 +244,19 @@ def http_get(base: str, path: str):
     return status, body, ctype
 
 
+def http_post(base: str, path: str, payload: dict):
+    u = urlparse(base)
+    body = json.dumps(payload).encode()
+    conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=5)
+    conn.request("POST", path, body=body, headers={"Content-Type": "application/json"})
+    resp = conn.getresponse()
+    data = resp.read()
+    ctype = resp.getheader("content-type", "")
+    status = resp.status
+    conn.close()
+    return status, data, ctype
+
+
 def check_live(base: str, errors: list) -> None:
     try:
         status, body, ctype = http_get(base, "/health")
@@ -281,6 +295,14 @@ def check_live(base: str, errors: list) -> None:
         text = body.decode("utf-8", errors="replace")
         if '"count"' not in text or "Summary" not in text:
             errors.append("live /api/chunks missing expected fields")
+
+    status, body, ctype = http_post(base, "/api/retrieve", {"question": "AWS EKS Terraform"})
+    if status != 200:
+        errors.append(f"live /api/retrieve -> {status}")
+    else:
+        payload = json.loads(body.decode())
+        if payload.get("count", 0) < 1:
+            errors.append("live /api/retrieve returned no chunks")
 
 
 def check_app(errors: list) -> None:
@@ -337,6 +359,34 @@ def check_app(errors: list) -> None:
         for word in ("AWS", "DevOps", "Kubernetes", "AI engineering", "Python", "Java", "Go", "Cognizant"):
             if word not in joined:
                 errors.append(f"/api/chunks missing balance signal {word}")
+
+    r = client.post("/api/retrieve", json={"question": "Kubernetes clusters Argo CD"})
+    if r.status_code != 200:
+        errors.append(f"/api/retrieve -> {r.status_code}")
+    else:
+        data = r.json()
+        if data.get("count", 0) < 1:
+            errors.append("/api/retrieve returned no chunks")
+        titles = [c.get("title", "") for c in data.get("chunks", [])]
+        if not any("Kubernetes" in t for t in titles):
+            errors.append(f"/api/retrieve expected Kubernetes chunk, got {titles}")
+        for chunk in data.get("chunks", []):
+            if "score" not in chunk or "text" not in chunk:
+                errors.append("/api/retrieve chunk missing score or text")
+                break
+
+    r = client.post("/api/retrieve", json={"question": "Go Lambdas SQS"})
+    if r.status_code != 200:
+        errors.append(f"/api/retrieve Go query -> {r.status_code}")
+    else:
+        data = r.json()
+        joined = " ".join(c.get("text", "") + " " + c.get("title", "") for c in data.get("chunks", []))
+        if "Go" not in joined and "Lambda" not in joined:
+            errors.append("/api/retrieve Go query missed coding context")
+
+    r = client.post("/api/retrieve", json={"question": ""})
+    if r.status_code == 200:
+        errors.append("/api/retrieve empty question should fail validation")
 
 
 def main() -> int:
