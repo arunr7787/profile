@@ -27,7 +27,7 @@ vCluster, Karpenter, etcd ops, Prometheus/Thanos, on-call and zone recovery.
 AI engineering — LLMOps, agentic coding (cloud/local agents, local LLMs,
 mobile-driven remote deploy), MCP, RAG, LangGraph, production interfaces.
 Coding — hands-on Python (FastAPI, agents, Lambdas, automation),
-Go (platform CLIs, event-driven Lambdas), and
+Go (event-driven Lambdas on AWS), and
 Java (~8 years enterprise backends at Cognizant). Still writes and deploys
 production services and interfaces himself.
 
@@ -36,8 +36,9 @@ production services and interfaces himself.
 Python is the primary language for new services and AI work: FastAPI APIs and
 workers, RAG pipelines, LangGraph-style agents, MCP bridges, AWS Lambda
 handlers, and the Hetzner trading/AI stack end to end.
-Go for platform CLIs (cluster lifecycle: vCluster and Cluster API requests)
-and event-driven Lambdas (API Gateway, SQS fan-out, tight IAM, DLQs).
+Go in 2023 for an automotive integration layer on AWS: API Gateway, validation
+Lambdas fanning out to SQS, consumer Lambdas updating downstream systems;
+idempotent handlers, DLQs, per-function IAM, and a Vault auth Lambda.
 Java: roughly eight years of production backends at Cognizant — multithreading,
 testable services, builds other teams inherited. That foundation still matters
 when debugging applications on the platforms he runs.
@@ -180,7 +181,7 @@ AI infra & LLMOps: GPU/on-prem LLMs, DGX-class / high-end NVIDIA capacity, Bedro
 OpenAI, Claude, Grok, Cursor, Claude Code, LangGraph, Langfuse, pgvector, RAG,
 agents, FastAPI, MCP, guardrails; remote agentic coding and deploy from mobile.
 Languages: hardcore hands-on Python (FastAPI, agents, Lambdas, automation),
-Go (platform CLIs, Lambda/ops tooling),
+Go (event-driven Lambdas on AWS),
 Java (~8 years Cognizant enterprise backends), plus shell.
 
 ## Certifications

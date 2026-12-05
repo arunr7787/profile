@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Python · Java · Go — Arun Prakash</title>
-  <meta name="description" content="What I have built in Python, Go, and Java: FastAPI services, AI agents, platform CLIs, event-driven Lambdas, and enterprise backends.">
+  <meta name="description" content="What I have built in Python, Go, and Java: FastAPI services, AI agents, event-driven Go Lambdas, and enterprise Java backends.">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=hanken-grotesk:400,500,600|jetbrains-mono:400,500" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -93,32 +93,23 @@
 
     <section class="detail story">
       <p class="eyebrow">Go</p>
-      <h2>Platform tooling and event-driven services</h2>
+      <h2>Event-driven services on AWS</h2>
       <article class="job">
-        <p class="when">2025–</p>
-        <div>
-          <h3>Cluster lifecycle CLI</h3>
-          <p>
-            <span class="mono-inline">platform cluster create --type vcluster --team payments --ttl 7d</span>
-            logs in with SSO, renders cluster YAML from a template, validates
-            it against a JSON schema shared with CI (naming, sizes, team
-            quota), and opens the pull request. Argo CD takes it from there.
-            <span class="mono-inline">platform cluster kubeconfig</span> hands
-            out OIDC-bound access — never a shared admin file. Covers vCluster
-            sandboxes and physical clusters through Cluster API.
-          </p>
-        </div>
-      </article>
-      <article class="job">
-        <p class="when">2022–25</p>
+        <p class="when">2023</p>
         <div>
           <h3>Automotive integration layer</h3>
           <p>
-            Event-driven layer on AWS: API Gateway in front, Go Lambdas doing
-            validation and fan-out to SQS, consumer Lambdas updating downstream
-            systems. Idempotent handlers, dead-letter queues, IAM scoped per
-            function, small binaries for fast cold starts. Plus a Vault
-            authentication Lambda for the frontend.
+            Integration layer for an automotive manufacturer's AWS platform.
+            API Gateway in front; Go Lambdas validate incoming requests and
+            fan out to SQS; consumer Lambdas read the queues and update
+            downstream systems.
+          </p>
+          <p>
+            Built for production: handlers are idempotent because SQS and
+            Lambda retry, failed messages land in dead-letter queues, each
+            function's IAM role covers only the resources it touches, and
+            small Go binaries keep cold starts short. Secrets come from Vault
+            through a separate authentication Lambda we wrote for the frontend.
           </p>
         </div>
       </article>
