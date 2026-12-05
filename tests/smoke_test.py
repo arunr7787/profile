@@ -51,7 +51,7 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
     check_shared(html, errors, prefix)
     for needle in (
         'id="top"',
-        'id="for-recruiters"',
+        'id="availability"',
         "200+",
         "permanent residency",
         "~$1M",
@@ -59,7 +59,7 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
         "DGX",
         "B100",
         "github.com/arunr7787",
-        "For recruiters",
+        "Open to roles",
     ):
         if needle not in html:
             errors.append(f"{p}home missing {needle}")
@@ -268,7 +268,7 @@ def check_app(errors: list) -> None:
             "AI infrastructure",
             "Agentic engineering",
             "Reliability and incidents",
-            "For recruiters",
+            "Availability",
         ):
             if want not in titles:
                 errors.append(f"/api/chunks missing title {want}")

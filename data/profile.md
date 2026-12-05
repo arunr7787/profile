@@ -21,14 +21,14 @@ recovery. Led a 10-person infra team; delivered ~$1M/year FinOps savings after
 a zero-downtime automotive EKS migration (~300 fewer nodes via Karpenter).
 Positioned for Platform / DevOps / AI Infra roles, not AI-only slideware.
 
-## For recruiters
+## Availability
 
-Strongest signals: EKS / fleet Kubernetes, AWS, GitOps (Argo CD), incidents at
-scale, FinOps, agentic engineering (cloud + local agents, local LLMs, MCP, RAG),
-production AI interfaces shipped with agentic delivery.
-Location: Cologne; permanent residency; remote-friendly Germany roles.
-Not a fit for pure people-management with no engineering, or AI-only decks
-without production ownership.
+Open to senior Platform, DevOps, SRE, Cloud, AI Infra, and LLMOps roles in
+Germany (Cologne or remote-friendly). Permanent residency.
+Focus: EKS / fleet Kubernetes, AWS, GitOps (Argo CD), incidents at scale,
+FinOps, agentic engineering (cloud + local agents, local LLMs, MCP, RAG),
+production AI interfaces. Hands-on engineering ownership over pure people
+management or AI-only decks without production responsibility.
 
 ## Reliability and incidents
 
