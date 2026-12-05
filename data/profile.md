@@ -1,8 +1,8 @@
-# Arun Prakash Rajarajan
+# Arun Prakash
 
-Senior Platform Engineer moving into AI Engineer / AI Platform / LLMOps roles.
-Based in Cologne, Germany. English fluent, German B1. 3x AWS certified.
-Open to AI and platform roles in Germany.
+Senior Platform / DevOps engineer and AI infrastructure engineer in Cologne, Germany.
+English fluent, German B1. 3x AWS certified.
+Open to platform, DevOps, AI infra, and LLMOps roles in Germany.
 
 ## Contact
 
@@ -11,69 +11,59 @@ LinkedIn: https://www.linkedin.com/in/arun7787
 
 ## Summary
 
-Combines deep production platform experience (AWS, Kubernetes, CI/CD, observability, security)
-with hands-on AI systems: agents, RAG, FastAPI services, evals, and model guardrails.
-Strongest recent proof is an independent algorithmic trading platform with LLM-assisted
-strategy work and a full RAG path over strategy documentation.
-Also applies the same RAG/agent pattern to SRE runbooks in a regulated energy platform.
+Production-grade engineer for AWS and Kubernetes platforms — including large
+cluster estates — and for AI infrastructure: GPU/on-prem LLM capacity, cloud
+model platforms, RAG services, and agents in real operating environments.
+Positioned for Platform / DevOps / AI Infra roles, not AI-only slideware.
 
-## Independent AI trading platform
+## AI infrastructure
 
-May 2026–present. Independent project.
-Python day-trading platform on a broker API: market data ingestion, strategy execution,
-order management, and risk controls, exposed through FastAPI with Pydantic validation.
-Integrated OpenAI and Claude with prompt engineering and structured outputs for
-AI-assisted strategy generation and review.
-Built a RAG pipeline (chunking, embeddings, vector knowledge base) so agents retrieve
-strategy docs and market context instead of inventing details.
-AI security: input/output checks, prompt-injection awareness, least-privilege API keys,
-secrets handling, and audit logging aligned with OWASP LLM risks.
-CI/CD with GitHub Actions; hardened host access with key-based auth.
-This project is the clearest signal for AI Engineer / LLMOps hiring conversations.
+Experience standing up local LLM environments and supporting hardware
+procurement / capacity thinking for production AI work, including NVIDIA
+DGX-class systems and high-end accelerators (B100-class considerations for
+serious training and serving).
+Designs AI serving as platform work: networking, secrets, observability,
+blast radius, and rollout discipline.
+Builds RAG pipelines, FastAPI model/tooling services, and agent workflows
+with guardrails suitable for production use.
 
-## Current SRE work
+## Kubernetes and AWS at scale
 
-Site Reliability Engineer (freelance), energy sector, Berlin remote, May 2026–present.
-Operates Kubernetes clusters (vCluster and standard) for a production data platform
-tied to national energy grid operations.
-GitOps with Argo CD. Prometheus, Grafana, Thanos for long-term metrics.
-Built FastAPI + OpenAI/Claude agents with RAG over runbooks to help LocalOps diagnose
-and resolve incidents faster. Same retrieval-and-agent pattern as the trading platform,
-in production operations.
+Operates and standardizes large Kubernetes footprints, including environments
+measured in the hundreds of clusters, with GitOps, observability, and on-call practice.
+Deep AWS delivery: EKS, multi-account patterns, Terraform, CI/CD, security baselines,
+self-service platforms, and FinOps outcomes (including ~$1M/year savings from a
+zero-downtime automotive platform migration).
+
+## Current work
+
+Freelance SRE, energy sector, Berlin remote, 2026–present.
+Large K8s estate for a national energy data platform. Argo CD, Prometheus,
+Grafana, Thanos. FastAPI + RAG agents over runbooks for LocalOps.
+
+Independent AI trading / AI platform build, 2026–present.
+Python/FastAPI stack with broker APIs, risk controls, LLM-assisted strategy work,
+and RAG over strategy docs — compact example of an AI service path on solid engineering.
 
 ## Thoughtworks
 
-SRE, energy sector, Cologne, Dec 2025–Apr 2026.
-Kubernetes, Argo CD, Prometheus, Grafana, security champion (network policy, RBAC, cert-manager).
+SRE and AI platform work, 2025–2026: energy platforms and XConf AI Assistant.
+Hardened AWS AI stacks (WAF, CloudFront, VPC, ECS, IAM), Bedrock, RAG, MCP, Azure AI Foundry.
 
-Cloud / AI platform architect, XConf AI Assistant, Oct–Dec 2025.
-Hardened AWS for a production AI platform: WAF, CloudFront, VPC controls, ECS, ALB, IAM.
-Hands-on with Bedrock, RAG pipelines, MCP, and multi-model setups. Also Azure AI Foundry.
-
-Cloud engineer / tech lead, automotive, Aug 2023–Sep 2025.
-Led 10-person infra team. Zero-downtime EKS + RDS migration of 20+ services,
-about $1M/year AWS savings. GitHub Actions runners on Kubernetes, Backstage self-service,
-Karpenter, Vault, FinOps.
-
-Cloud engineer, automotive, Feb 2022–Aug 2023.
-Transit Gateway, Direct Connect, GitHub Actions, Terraform, Vault, Azure and GCP exposure.
+Cloud / DevOps tech lead, automotive, 2022–2025.
+Led 10-person infra team. Zero-downtime EKS + RDS migration of 20+ services.
+Self-hosted GitHub runners, Backstage, Karpenter, Vault, FinOps.
 
 ## Earlier career
 
-Infosys, cloud architect / DevOps, Sep 2017–Jan 2022.
-ECS, EKS, Terraform, TeamCity, CodePipeline. Part of a $50M deal win (cloud architecture).
-
-Cognizant, Java backend, Sep 2009–Sep 2017.
-Enterprise Java services for education and media clients.
+Infosys cloud architect / DevOps, 2017–2022: ECS/EKS, Terraform, CI/CD; $50M deal solutioning.
+Cognizant Java backend, 2009–2017.
 
 ## Skills
 
-AI / LLMOps: agents, RAG, vector retrieval, evals, Bedrock, OpenAI, Claude, FastAPI, MCP, guardrails.
-AWS: EKS, ECS, EC2, VPC, IAM, S3, Lambda, RDS, CloudFront, Route 53, ALB, Bedrock, WAF.
-Delivery: Terraform, Terragrunt, Helm, GitHub Actions, Argo CD.
-Containers: Kubernetes, Docker, Karpenter, vCluster.
-Observability: Prometheus, Grafana, Thanos, CloudWatch, Datadog.
-Security: IAM, Vault, KMS, network policy, RBAC.
+AWS & DevOps: EKS, ECS, VPC, IAM, Terraform, GitHub Actions, Argo CD, Helm, Karpenter.
+Kubernetes at scale: fleet ops, GitOps, Prometheus, Grafana, Thanos, Vault, RBAC, network policy.
+AI infra & LLMOps: GPU/on-prem LLMs, DGX-class / high-end NVIDIA capacity, Bedrock, RAG, agents, FastAPI, MCP, guardrails.
 Languages: Python, Java, Go, shell.
 
 ## Certifications

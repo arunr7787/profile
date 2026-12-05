@@ -23,36 +23,40 @@ def check_html(html: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     for needle in (
         "Arun Prakash",
-        "AI Engineer",
-        "LLMOps",
+        "Platform",
+        "DevOps",
+        "AI infra",
+        "Kubernetes",
+        "AWS",
         "RAG",
-        "trading",
+        "DGX",
+        "B100",
+        "clusters",
         'href="css/style.css"',
-        'id="build"',
-        'id="featured"',
-        'id="impact"',
+        'id="focus"',
+        'id="work"',
+        'id="infra"',
+        'id="skills"',
         'id="contact"',
         'id="top"',
         "mailto:arunr7787@gmail.com",
         "linkedin.com/in/arun7787",
-        "feature",
-        "bento",
         "fonts.bunny.net",
         "hanken-grotesk",
-        "jetbrains-mono",
         "Thoughtworks",
     ):
         if needle not in html:
             errors.append(f"{p}index missing {needle}")
     if "Rajarajan" in html:
         errors.append(f"{p}display still includes Rajarajan")
-    if "syne" in html.lower():
-        errors.append(f"{p}old Syne font still referenced")
+    if 'id="featured"' in html:
+        errors.append(f"{p}featured section should be removed")
 
     for href, section in (
-        ('href="#build"', 'id="build"'),
-        ('href="#featured"', 'id="featured"'),
-        ('href="#impact"', 'id="impact"'),
+        ('href="#focus"', 'id="focus"'),
+        ('href="#work"', 'id="work"'),
+        ('href="#infra"', 'id="infra"'),
+        ('href="#skills"', 'id="skills"'),
         ('href="#contact"', 'id="contact"'),
         ('href="#top"', 'id="top"'),
     ):
@@ -66,20 +70,22 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
     p = f"{prefix}: " if prefix else ""
     for needle in (
         "--bg:",
-        "--purple:",
+        "--accent:",
         "--font:",
         ".hero",
         ".bento",
-        ".project-stage",
+        ".job",
         ".contact",
         "header",
         "@media",
         "position: sticky",
         "@keyframes fade-up",
-        "radial-gradient",
     ):
         if needle not in css:
             errors.append(f"{p}css missing {needle}")
+    # keep purple as a light touch, not a purple theme flood
+    if css.count("#") > 0 and "purple" in css.lower() and "--purple:" in css:
+        errors.append(f"{p}old strong purple tokens still present")
 
 
 def http_get(base: str, path: str):
@@ -166,11 +172,11 @@ def check_app(errors: list) -> None:
         if data.get("count", 0) < 3:
             errors.append(f"/api/chunks count {data.get('count')}")
         titles = {c.get("title") for c in data.get("chunks", [])}
-        for want in ("Summary", "Skills", "Contact", "Independent AI trading platform"):
+        for want in ("Summary", "Skills", "Contact", "AI infrastructure"):
             if want not in titles:
                 errors.append(f"/api/chunks missing title {want}")
         joined = " ".join(c.get("text", "") for c in data.get("chunks", []))
-        if "arunr7787@gmail.com" not in joined or "RAG" not in joined:
+        if "arunr7787@gmail.com" not in joined or "Kubernetes" not in joined:
             errors.append("/api/chunks missing profile content")
 
 
