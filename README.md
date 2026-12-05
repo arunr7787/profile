@@ -13,4 +13,7 @@ Open http://localhost:8899 (or http://bots:8899 on Tailscale).
 
 ```bash
 python3 tests/smoke_test.py
+python3 tests/smoke_test.py --live
 ```
+
+`--live` also hits the running server on port 8899 (UI + CSS).

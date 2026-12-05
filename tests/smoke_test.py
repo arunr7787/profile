@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Local smoke checks for the profile app."""
+"""Local smoke + UI checks for the profile app."""
 
 from __future__ import annotations
 
+import http.client
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -14,9 +16,100 @@ from fastapi.testclient import TestClient
 
 from app import app
 
+LIVE_URL = "http://127.0.0.1:8899"
 
-def main() -> int:
-    errors = []
+
+def check_html(html: str, errors: list, prefix: str = "") -> None:
+    p = f"{prefix}: " if prefix else ""
+    for needle in (
+        "Arun Prakash Rajarajan",
+        "Senior DevOps Platform Engineer",
+        'href="css/style.css"',
+        'id="work"',
+        'id="skills"',
+        'id="contact"',
+        'id="top"',
+        "mailto:arunr7787@gmail.com",
+        "linkedin.com/in/arun7787",
+        "Thoughtworks",
+        "class=\"facts\"",
+        "class=\"job\"",
+    ):
+        if needle not in html:
+            errors.append(f"{p}index missing {needle}")
+
+    for href, section in (
+        ('href="#work"', 'id="work"'),
+        ('href="#skills"', 'id="skills"'),
+        ('href="#contact"', 'id="contact"'),
+        ('href="#top"', 'id="top"'),
+    ):
+        if href not in html:
+            errors.append(f"{p}nav missing {href}")
+        elif section not in html:
+            errors.append(f"{p}nav {href} has no matching {section}")
+
+
+def check_css(css: str, errors: list, prefix: str = "") -> None:
+    p = f"{prefix}: " if prefix else ""
+    for needle in (
+        "--bg:",
+        "--accent:",
+        ".job",
+        ".facts",
+        "header",
+        ".intro",
+        "@media",
+        "position: sticky",
+    ):
+        if needle not in css:
+            errors.append(f"{p}css missing {needle}")
+
+
+def http_get(base: str, path: str):
+    u = urlparse(base)
+    conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=5)
+    conn.request("GET", path)
+    resp = conn.getresponse()
+    body = resp.read()
+    ctype = resp.getheader("content-type", "")
+    status = resp.status
+    conn.close()
+    return status, body, ctype
+
+
+def check_live(base: str, errors: list) -> None:
+    try:
+        status, body, ctype = http_get(base, "/health")
+    except OSError as e:
+        errors.append(f"live: cannot reach {base} ({e})")
+        return
+
+    if status != 200:
+        errors.append(f"live /health -> {status}")
+    else:
+        text = body.decode("utf-8", errors="replace")
+        if '"ok": true' not in text and '"ok":true' not in text:
+            errors.append(f"live /health body {text}")
+
+    status, body, ctype = http_get(base, "/")
+    if status != 200:
+        errors.append(f"live GET / -> {status}")
+    else:
+        if "text/html" not in ctype:
+            errors.append(f"live / content-type {ctype}")
+        check_html(body.decode("utf-8", errors="replace"), errors, "live")
+
+    status, body, ctype = http_get(base, "/css/style.css")
+    if status != 200:
+        errors.append(f"live GET /css/style.css -> {status}")
+    else:
+        if "text/css" not in ctype and "css" not in ctype:
+            errors.append(f"live css content-type {ctype}")
+        check_css(body.decode("utf-8", errors="replace"), errors, "live")
+
+
+def check_app(errors: list) -> None:
     client = TestClient(app)
 
     r = client.get("/health")
@@ -26,41 +119,31 @@ def main() -> int:
     r = client.get("/")
     if r.status_code != 200:
         errors.append(f"GET / -> {r.status_code}")
-    html = r.text
-
-    for needle in (
-        "Arun Prakash Rajarajan",
-        'href="css/style.css"',
-        'id="work"',
-        'id="skills"',
-        'id="contact"',
-        "mailto:arunr7787@gmail.com",
-    ):
-        if needle not in html:
-            errors.append(f"index missing: {needle}")
-
-    for href, section in (
-        ('href="#work"', 'id="work"'),
-        ('href="#skills"', 'id="skills"'),
-        ('href="#contact"', 'id="contact"'),
-        ('href="#top"', 'id="top"'),
-    ):
-        if href not in html:
-            errors.append(f"nav missing {href}")
-        elif section not in html:
-            errors.append(f"nav {href} has no matching {section}")
+    else:
+        if "text/html" not in r.headers.get("content-type", ""):
+            errors.append(f"/ content-type {r.headers.get('content-type')}")
+        check_html(r.text, errors)
 
     r = client.get("/css/style.css")
     if r.status_code != 200:
         errors.append(f"GET /css/style.css -> {r.status_code}")
-    css = r.text
-    for needle in ("--bg:", "--accent:", ".job", "@media"):
-        if needle not in css:
-            errors.append(f"css missing: {needle}")
+    else:
+        check_css(r.text, errors)
 
     r = client.get("/no-such-page-xyz")
     if r.status_code != 404:
         errors.append(f"missing page -> {r.status_code}, want 404")
+
+
+def main() -> int:
+    live = "--live" in sys.argv or "--live-only" in sys.argv
+    live_only = "--live-only" in sys.argv
+    errors: list[str] = []
+
+    if not live_only:
+        check_app(errors)
+    if live or live_only:
+        check_live(LIVE_URL, errors)
 
     if errors:
         print("FAIL")
