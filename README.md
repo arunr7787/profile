@@ -20,6 +20,9 @@ ingest → chunk → embed → store → retrieve → cite (term-frequency vecto
   snippets only. Response includes `candidates` scores. Chat UI shows the winner.
 - `POST /admin/reindex` — reload `data/profile.md` into the store (optional
   `REINDEX_TOKEN` via `X-Reindex-Token`). CLI: `python3 scripts/reindex.py`.
+- `POST /admin/evals` — run fixed questions in `data/evals.json`, score theme
+  hits, append to `data/eval_history.jsonl`. CLI: `python3 scripts/run_evals.py`.
+- `GET /admin/evals/history` — recent pass rates over time.
 
 ## Checks
 

@@ -532,6 +532,47 @@ def check_app(errors: list) -> None:
     if proc.returncode != 0 or "OK  reindexed" not in proc.stdout:
         errors.append(f"scripts/reindex.py failed: {proc.returncode} {proc.stdout} {proc.stderr}")
 
+    r = client.post("/admin/evals")
+    if r.status_code != 200:
+        errors.append(f"/admin/evals -> {r.status_code}")
+    else:
+        data = r.json()
+        if data.get("total", 0) < 3:
+            errors.append(f"/admin/evals total {data.get('total')}")
+        if "pass_rate" not in data:
+            errors.append("/admin/evals missing pass_rate")
+        if data.get("passed", 0) < 1:
+            errors.append("/admin/evals passed none of the cases")
+
+    r = client.get("/admin/evals/history?limit=5")
+    if r.status_code != 200:
+        errors.append(f"/admin/evals/history -> {r.status_code}")
+    else:
+        data = r.json()
+        if data.get("count", 0) < 1:
+            errors.append("/admin/evals/history empty after a run")
+
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "run_evals.py")],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    if proc.returncode not in (0, 1) or "OK  evals" not in proc.stdout:
+        errors.append(
+            f"scripts/run_evals.py failed: {proc.returncode} {proc.stdout} {proc.stderr}"
+        )
+
+    import evals
+
+    scored = evals.score_case(
+        "I run Kubernetes fleets with Argo CD across many clusters.",
+        ["kubernetes", "argo", "cluster", "fleet"],
+    )
+    if not scored["pass"] or scored["matched_count"] < 2:
+        errors.append("evals.score_case missed obvious theme hits")
+
     # RAG pipeline stages (separate from chat handler).
     import rag
 

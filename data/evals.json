@@ -1,0 +1,32 @@
+[
+  {
+    "id": "kubernetes",
+    "question": "What Kubernetes experience do you have?",
+    "themes": ["kubernetes", "cluster", "argo", "fleet"]
+  },
+  {
+    "id": "aws",
+    "question": "What AWS platform work have you done?",
+    "themes": ["aws", "eks", "terraform", "lambda"]
+  },
+  {
+    "id": "devops",
+    "question": "How do you approach CI/CD and DevOps?",
+    "themes": ["github", "actions", "argo", "ci", "cd", "pipeline"]
+  },
+  {
+    "id": "ai",
+    "question": "What AI or LLM work have you shipped?",
+    "themes": ["ai", "rag", "bedrock", "agent", "llm"]
+  },
+  {
+    "id": "go",
+    "question": "What have you built with Go?",
+    "themes": ["go", "lambda", "sqs", "aws"]
+  },
+  {
+    "id": "incident",
+    "question": "Tell me about a major production incident you handled.",
+    "themes": ["power", "zone", "etcd", "cluster", "datacenter", "incident"]
+  }
+]

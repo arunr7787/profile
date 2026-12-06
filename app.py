@@ -10,6 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from answers import answer_from_context
+from evals import history as eval_history
+from evals import run_evals
 from rag import cite, rebuild, retrieve, stored_chunks
 
 ROOT = Path(__file__).resolve().parent
@@ -77,14 +79,18 @@ def ask(body: AskRequest):
     }
 
 
+def _check_admin_token(x_reindex_token: Optional[str]) -> None:
+    expected = os.environ.get("REINDEX_TOKEN", "").strip()
+    if expected and (x_reindex_token or "") != expected:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+
 @app.post("/admin/reindex")
 def admin_reindex(
     body: Optional[ReindexRequest] = None,
     x_reindex_token: Optional[str] = Header(default=None),
 ):
-    expected = os.environ.get("REINDEX_TOKEN", "").strip()
-    if expected and (x_reindex_token or "") != expected:
-        raise HTTPException(status_code=401, detail="Unauthorized")
+    _check_admin_token(x_reindex_token)
     source = body.source if body else None
     if source:
         path = Path(source)
@@ -96,6 +102,22 @@ def admin_reindex(
     else:
         info = rebuild()
     return {"ok": True, **info}
+
+
+@app.post("/admin/evals")
+def admin_evals(x_reindex_token: Optional[str] = Header(default=None)):
+    _check_admin_token(x_reindex_token)
+    return run_evals()
+
+
+@app.get("/admin/evals/history")
+def admin_evals_history(
+    limit: int = 20,
+    x_reindex_token: Optional[str] = Header(default=None),
+):
+    _check_admin_token(x_reindex_token)
+    rows = eval_history(limit=max(1, min(limit, 100)))
+    return {"count": len(rows), "runs": rows}
 
 
 @app.get("/")
