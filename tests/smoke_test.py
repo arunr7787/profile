@@ -6,8 +6,10 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -433,8 +435,6 @@ def check_app(errors: list) -> None:
         errors.append("/api/ask empty question should fail validation")
 
     # OpenAI path with a fake key + mocked HTTP response.
-    from unittest.mock import MagicMock, patch
-
     import answers
 
     fake = MagicMock()
@@ -459,6 +459,39 @@ def check_app(errors: list) -> None:
                 errors.append("mocked OpenAI answer missing expected content")
             if not mocked.called:
                 errors.append("mocked OpenAI httpx.post was not called")
+
+    r = client.post("/admin/reindex", json={})
+    if r.status_code != 200:
+        errors.append(f"/admin/reindex -> {r.status_code}")
+    else:
+        data = r.json()
+        if not data.get("ok") or data.get("count", 0) < 3:
+            errors.append(f"/admin/reindex unexpected body {data}")
+
+    # With REINDEX_TOKEN set, missing header must fail.
+    with patch.dict(os.environ, {"REINDEX_TOKEN": "secret-token"}):
+        denied = client.post("/admin/reindex", json={})
+        if denied.status_code != 401:
+            errors.append(f"/admin/reindex without token -> {denied.status_code}")
+        allowed = client.post(
+            "/admin/reindex",
+            json={},
+            headers={"X-Reindex-Token": "secret-token"},
+        )
+        if allowed.status_code != 200 or not allowed.json().get("ok"):
+            errors.append("/admin/reindex with token failed")
+
+    # CLI reindex script
+    script = ROOT / "scripts" / "reindex.py"
+    proc = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    if proc.returncode != 0 or "OK  reindexed" not in proc.stdout:
+        errors.append(f"scripts/reindex.py failed: {proc.returncode} {proc.stdout} {proc.stderr}")
 
     # RAG pipeline stages (separate from chat handler).
     import rag

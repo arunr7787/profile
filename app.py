@@ -1,12 +1,16 @@
-from pathlib import Path
+from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException
+import os
+from pathlib import Path
+from typing import Optional
+
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from answers import answer_from_context
-from rag import cite, retrieve, stored_chunks
+from rag import cite, rebuild, retrieve, stored_chunks
 
 ROOT = Path(__file__).resolve().parent
 
@@ -29,6 +33,10 @@ class RetrieveRequest(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
+
+
+class ReindexRequest(BaseModel):
+    source: Optional[str] = None
 
 
 @app.get("/health")
@@ -64,6 +72,27 @@ def ask(body: AskRequest):
         "mode": mode,
         "sources": cite(hits),
     }
+
+
+@app.post("/admin/reindex")
+def admin_reindex(
+    body: Optional[ReindexRequest] = None,
+    x_reindex_token: Optional[str] = Header(default=None),
+):
+    expected = os.environ.get("REINDEX_TOKEN", "").strip()
+    if expected and (x_reindex_token or "") != expected:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    source = body.source if body else None
+    if source:
+        path = Path(source)
+        if not path.is_file():
+            path = ROOT / source
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="Source not found")
+        info = rebuild(path)
+    else:
+        info = rebuild()
+    return {"ok": True, **info}
 
 
 @app.get("/")
