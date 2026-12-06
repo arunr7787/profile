@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from answers import answer_from_context
 from evals import history as eval_history
 from evals import run_evals
+from obs import Timer, log_ask, log_retrieve, recent as obs_recent
 from rag import cite, rebuild, retrieve, stored_chunks
 
 ROOT = Path(__file__).resolve().parent
@@ -54,29 +55,67 @@ def chunks():
 
 @app.post("/api/retrieve")
 def retrieve_chunks(body: RetrieveRequest):
-    items = retrieve(body.question, top_k=body.top_k)
-    return {
-        "question": body.question.strip(),
-        "count": len(items),
-        "chunks": items,
-        "sources": cite(items),
-    }
+    timer = Timer()
+    question = body.question.strip()
+    try:
+        items = retrieve(question, top_k=body.top_k)
+        sources = cite(items)
+        log_retrieve(
+            question=question,
+            sources=sources,
+            latency_ms=timer.ms(),
+        )
+        return {
+            "question": question,
+            "count": len(items),
+            "chunks": items,
+            "sources": sources,
+        }
+    except Exception as exc:
+        log_retrieve(
+            question=question,
+            sources=[],
+            latency_ms=timer.ms(),
+            error=str(exc),
+        )
+        raise
 
 
 @app.post("/api/ask")
 def ask(body: AskRequest):
+    timer = Timer()
     question = body.question.strip()
-    hits = retrieve(question, top_k=3)
-    answer, mode, ranked = answer_from_context(question, hits)
-    return {
-        "question": question,
-        "answer": answer,
-        "mode": mode,
-        "sources": cite(hits),
-        "candidates": [
-            {"source": c["source"], "score": c["score"]} for c in ranked
-        ],
-    }
+    try:
+        hits = retrieve(question, top_k=3)
+        answer, mode, ranked = answer_from_context(question, hits)
+        sources = cite(hits)
+        candidates = [{"source": c["source"], "score": c["score"]} for c in ranked]
+        log_ask(
+            question=question,
+            mode=mode,
+            answer=answer,
+            sources=sources,
+            candidates=candidates,
+            latency_ms=timer.ms(),
+        )
+        return {
+            "question": question,
+            "answer": answer,
+            "mode": mode,
+            "sources": sources,
+            "candidates": candidates,
+        }
+    except Exception as exc:
+        log_ask(
+            question=question,
+            mode="error",
+            answer="",
+            sources=[],
+            candidates=[],
+            latency_ms=timer.ms(),
+            error=str(exc),
+        )
+        raise
 
 
 def _check_admin_token(x_reindex_token: Optional[str]) -> None:
@@ -118,6 +157,16 @@ def admin_evals_history(
     _check_admin_token(x_reindex_token)
     rows = eval_history(limit=max(1, min(limit, 100)))
     return {"count": len(rows), "runs": rows}
+
+
+@app.get("/admin/obs")
+def admin_obs(
+    limit: int = 50,
+    x_reindex_token: Optional[str] = Header(default=None),
+):
+    _check_admin_token(x_reindex_token)
+    rows = obs_recent(limit=max(1, min(limit, 200)))
+    return {"count": len(rows), "events": rows}
 
 
 @app.get("/")

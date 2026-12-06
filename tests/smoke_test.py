@@ -532,6 +532,30 @@ def check_app(errors: list) -> None:
     if proc.returncode != 0 or "OK  reindexed" not in proc.stdout:
         errors.append(f"scripts/reindex.py failed: {proc.returncode} {proc.stdout} {proc.stderr}")
 
+    r = client.post("/api/ask", json={"question": "Observability check for Kubernetes"})
+    if r.status_code != 200:
+        errors.append(f"/api/ask for obs seed -> {r.status_code}")
+
+    r = client.get("/admin/obs?limit=10")
+    if r.status_code != 200:
+        errors.append(f"/admin/obs -> {r.status_code}")
+    else:
+        data = r.json()
+        if data.get("count", 0) < 1:
+            errors.append("/admin/obs empty after ask")
+        else:
+            ev = data["events"][0]
+            for key in ("route", "latency_ms", "ok"):
+                if key not in ev:
+                    errors.append(f"/admin/obs event missing {key}")
+            if "retrieval_hits" not in ev:
+                errors.append("/admin/obs missing retrieval_hits")
+
+    import obs
+
+    if obs.estimate_tokens("abcd" * 10) < 1:
+        errors.append("obs.estimate_tokens unexpected")
+
     r = client.post("/admin/evals")
     if r.status_code != 200:
         errors.append(f"/admin/evals -> {r.status_code}")

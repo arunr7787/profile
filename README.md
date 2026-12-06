@@ -23,6 +23,8 @@ ingest → chunk → embed → store → retrieve → cite (term-frequency vecto
 - `POST /admin/evals` — run fixed questions in `data/evals.json`, score theme
   hits, append to `data/eval_history.jsonl`. CLI: `python3 scripts/run_evals.py`.
 - `GET /admin/evals/history` — recent pass rates over time.
+- `GET /admin/obs` — recent ask/retrieve logs (latency_ms, retrieval hits, token
+  estimates, errors) from `data/obs.jsonl`.
 
 ## Checks
 
