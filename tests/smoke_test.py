@@ -425,7 +425,7 @@ def check_app(errors: list) -> None:
         for bad in ("Model-backed", "Also related:", "this is a stub", "stubbed"):
             if bad in answer:
                 errors.append(f"/api/ask answer still has meta text: {bad}")
-        if data.get("mode") not in ("openai", "fallback"):
+        if data.get("mode") not in ("ranked", "fallback"):
             errors.append(f"/api/ask unexpected mode {data.get('mode')}")
         if "sources" not in data:
             errors.append("/api/ask missing sources")
@@ -433,12 +433,22 @@ def check_app(errors: list) -> None:
             titles = [s.get("title") for s in data["sources"]]
             if not any("Kubernetes" in (t or "") for t in titles):
                 errors.append(f"/api/ask sources unexpected for k8s question: {titles}")
+        cands = data.get("candidates") or []
+        if len(cands) < 1:
+            errors.append("/api/ask missing ranked candidates")
+        elif "score" not in cands[0]:
+            errors.append("/api/ask candidate missing score")
 
-    # Without a key, ask must stay on the fallback path.
+    # Without a key, ask must not claim openai sources.
     if not os.environ.get("OPENAI_API_KEY", "").strip():
         r = client.post("/api/ask", json={"question": "What AWS work have you done?"})
-        if r.status_code == 200 and r.json().get("mode") != "fallback":
-            errors.append("/api/ask should use fallback when OPENAI_API_KEY is unset")
+        if r.status_code == 200:
+            body = r.json()
+            sources = [c.get("source", "") for c in body.get("candidates") or []]
+            if any(s.startswith("openai:") for s in sources):
+                errors.append("/api/ask used openai candidates without OPENAI_API_KEY")
+            if body.get("mode") not in ("ranked", "fallback"):
+                errors.append(f"/api/ask mode without key unexpected: {body.get('mode')}")
 
     r = client.post("/api/ask", json={"question": ""})
     if r.status_code == 200:
@@ -450,7 +460,11 @@ def check_app(errors: list) -> None:
     fake = MagicMock()
     fake.raise_for_status = MagicMock()
     fake.json.return_value = {
-        "choices": [{"message": {"content": "I lead AWS platform work on EKS and Terraform."}}]
+        "choices": [
+            {"message": {"content": "I lead AWS platform work on EKS and Terraform."}},
+            {"message": {"content": "I focus on cooking recipes and travel blogs."}},
+            {"message": {"content": "I build multi-account AWS and EKS platforms."}},
+        ]
     }
     hits = [
         {
@@ -462,13 +476,28 @@ def check_app(errors: list) -> None:
     ]
     with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}):
         with patch("answers.httpx.post", return_value=fake) as mocked:
-            text, mode = answers.answer_from_context("AWS EKS?", hits)
-            if mode != "openai":
+            text, mode, ranked = answers.answer_from_context("AWS EKS?", hits)
+            if mode != "ranked":
                 errors.append(f"mocked OpenAI path mode={mode}")
             if "EKS" not in text and "AWS" not in text:
                 errors.append("mocked OpenAI answer missing expected content")
+            if "cooking" in text.lower():
+                errors.append("ranking picked off-topic candidate")
+            if len(ranked) < 2:
+                errors.append("ranking returned too few candidates")
             if not mocked.called:
                 errors.append("mocked OpenAI httpx.post was not called")
+
+    import rank
+
+    weak = rank.score_answer("AWS EKS", "I like pizza", hits)
+    strong = rank.score_answer(
+        "AWS EKS",
+        "I build multi-account AWS and EKS platforms.",
+        hits,
+    )
+    if strong <= weak:
+        errors.append("rank.score_answer did not prefer grounded answer")
 
     r = client.post("/admin/reindex", json={})
     if r.status_code != 200:

@@ -65,12 +65,15 @@ def retrieve_chunks(body: RetrieveRequest):
 def ask(body: AskRequest):
     question = body.question.strip()
     hits = retrieve(question, top_k=3)
-    answer, mode = answer_from_context(question, hits)
+    answer, mode, ranked = answer_from_context(question, hits)
     return {
         "question": question,
         "answer": answer,
         "mode": mode,
         "sources": cite(hits),
+        "candidates": [
+            {"source": c["source"], "score": c["score"]} for c in ranked
+        ],
     }
 
 

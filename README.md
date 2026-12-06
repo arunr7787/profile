@@ -14,9 +14,10 @@ ingest → chunk → embed → store → retrieve → cite (term-frequency vecto
 
 - `GET /api/chunks` — stored chunks
 - `POST /api/retrieve` — top matches + sources
-- `POST /api/ask` — answer from retrieved chunks. With `OPENAI_API_KEY` set it uses
-  OpenAI (`OPENAI_MODEL`, default `gpt-4o-mini`); otherwise a short snippet from the
-  top match. Chat UI is separate from the pipeline module.
+- `POST /api/ask` — retrieve chunks, build a few candidate answers, score/rank,
+  return the best. With `OPENAI_API_KEY` set it asks OpenAI for 3 variants
+  (`OPENAI_MODEL`, default `gpt-4o-mini`) plus chunk snippets; otherwise it ranks
+  snippets only. Response includes `candidates` scores. Chat UI shows the winner.
 - `POST /admin/reindex` — reload `data/profile.md` into the store (optional
   `REINDEX_TOKEN` via `X-Reindex-Token`). CLI: `python3 scripts/reindex.py`.
 
