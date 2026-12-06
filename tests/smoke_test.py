@@ -37,6 +37,7 @@ def check_shared(html: str, errors: list, prefix: str = "") -> None:
         "mailto:arunr7787@gmail.com",
         "fonts.bunny.net",
         "hanken-grotesk",
+        "jetbrains-mono",
         'href="/platform"',
         'href="/kubernetes"',
         'href="/ai-infra"',
@@ -219,6 +220,7 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
         "--bg:",
         "--accent:",
         "--font:",
+        "--mono:",
         ".hero",
         ".bento",
         ".job",
@@ -226,14 +228,22 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
         ".proof-strip",
         ".fit-panel",
         ".contact-block",
+        ".timeline",
+        ".chat",
         "nav a.active",
         "header",
         "@media",
         "position: sticky",
         "@keyframes fade-up",
+        "Hanken Grotesk",
+        "JetBrains Mono",
+        "#070708",
+        "#d4d0ff",
     ):
         if needle not in css:
             errors.append(f"{p}css missing {needle}")
+    if "background: #fff" in css.replace(" ", "") or "background:#ffffff" in css.lower():
+        errors.append(f"{p}unexpected light page background in css")
     if css.count("#") > 0 and "purple" in css.lower() and "--purple:" in css:
         errors.append(f"{p}old strong purple tokens still present")
 
