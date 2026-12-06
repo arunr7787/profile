@@ -11,7 +11,9 @@ Open http://localhost:8899 (or http://bots:8899 on Tailscale).
 
 Profile text lives in `data/profile.md` and is exposed as chunks at `/api/chunks`.
 `POST /api/retrieve` scores those chunks against a question and returns the top matches.
-`POST /api/ask` returns a stub answer grounded on those matches (home page chat UI).
+`POST /api/ask` answers from retrieved chunks. With `OPENAI_API_KEY` set it uses
+OpenAI (`OPENAI_MODEL`, default `gpt-4o-mini`); otherwise it returns a short
+snippet from the top match.
 
 ## Checks
 

@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from answers import answer_from_context
 from knowledge import load_chunks, retrieve
 
 ROOT = Path(__file__).resolve().parent
@@ -28,18 +29,6 @@ class RetrieveRequest(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
-
-
-def _stub_answer(question: str, hits: list) -> str:
-    if not hits:
-        return (
-            "I could not match that to the profile yet. "
-            "Try AWS, Kubernetes, DevOps, AI, Python, Java, or Go."
-        )
-    snippet = " ".join(hits[0]["text"].split())
-    if len(snippet) > 420:
-        snippet = snippet[:417].rsplit(" ", 1)[0] + "…"
-    return snippet
 
 
 @app.get("/health")
@@ -67,9 +56,11 @@ def retrieve_chunks(body: RetrieveRequest):
 def ask(body: AskRequest):
     question = body.question.strip()
     hits = retrieve(question, top_k=3)
+    answer, mode = answer_from_context(question, hits)
     return {
         "question": question,
-        "answer": _stub_answer(question, hits),
+        "answer": answer,
+        "mode": mode,
         "sources": [
             {"id": h["id"], "title": h["title"], "score": h["score"]} for h in hits
         ],

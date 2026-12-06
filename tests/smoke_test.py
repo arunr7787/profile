@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -410,6 +411,8 @@ def check_app(errors: list) -> None:
         for bad in ("Model-backed", "Also related:", "this is a stub", "stubbed"):
             if bad in answer:
                 errors.append(f"/api/ask answer still has meta text: {bad}")
+        if data.get("mode") not in ("openai", "fallback"):
+            errors.append(f"/api/ask unexpected mode {data.get('mode')}")
         if "sources" not in data:
             errors.append("/api/ask missing sources")
         elif data["sources"] and "Kubernetes" not in data["sources"][0].get("title", ""):
@@ -417,9 +420,43 @@ def check_app(errors: list) -> None:
             if not any("Kubernetes" in (t or "") for t in titles):
                 errors.append(f"/api/ask sources unexpected for k8s question: {titles}")
 
+    # Without a key, ask must stay on the fallback path.
+    if not os.environ.get("OPENAI_API_KEY", "").strip():
+        r = client.post("/api/ask", json={"question": "What AWS work have you done?"})
+        if r.status_code == 200 and r.json().get("mode") != "fallback":
+            errors.append("/api/ask should use fallback when OPENAI_API_KEY is unset")
+
     r = client.post("/api/ask", json={"question": ""})
     if r.status_code == 200:
         errors.append("/api/ask empty question should fail validation")
+
+    # OpenAI path with a fake key + mocked HTTP response.
+    from unittest.mock import MagicMock, patch
+
+    import answers
+
+    fake = MagicMock()
+    fake.raise_for_status = MagicMock()
+    fake.json.return_value = {
+        "choices": [{"message": {"content": "I lead AWS platform work on EKS and Terraform."}}]
+    }
+    hits = [
+        {
+            "id": "chunk-1",
+            "title": "AWS high-profile delivery",
+            "text": "Multi-account AWS and EKS platforms.",
+            "score": 5,
+        }
+    ]
+    with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}):
+        with patch("answers.httpx.post", return_value=fake) as mocked:
+            text, mode = answers.answer_from_context("AWS EKS?", hits)
+            if mode != "openai":
+                errors.append(f"mocked OpenAI path mode={mode}")
+            if "EKS" not in text and "AWS" not in text:
+                errors.append("mocked OpenAI answer missing expected content")
+            if not mocked.called:
+                errors.append("mocked OpenAI httpx.post was not called")
 
 
 def main() -> int:
