@@ -43,7 +43,7 @@ def run_evals() -> dict:
     for case in cases:
         question = case["question"]
         hits = retrieve(question, top_k=3)
-        answer, mode, _ranked = answer_from_context(question, hits)
+        answer, mode, _ranked, _tools = answer_from_context(question, hits)
         scored = score_case(answer, case.get("themes") or [])
         results.append(
             {

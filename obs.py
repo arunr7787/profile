@@ -64,6 +64,7 @@ def log_ask(
     candidates: list,
     latency_ms: int,
     error: Optional[str] = None,
+    tools: Optional[list] = None,
 ) -> None:
     log_event(
         {
@@ -82,6 +83,10 @@ def log_ask(
             ],
             "candidate_count": len(candidates or []),
             "top_candidate_score": (candidates[0].get("score") if candidates else None),
+            "tools": [
+                {"name": t.get("name"), "arguments": t.get("arguments")}
+                for t in (tools or [])[:5]
+            ],
         }
     )
 

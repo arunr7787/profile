@@ -425,7 +425,7 @@ def check_app(errors: list) -> None:
         for bad in ("Model-backed", "Also related:", "this is a stub", "stubbed"):
             if bad in answer:
                 errors.append(f"/api/ask answer still has meta text: {bad}")
-        if data.get("mode") not in ("ranked", "fallback"):
+        if data.get("mode") not in ("ranked", "fallback", "tools"):
             errors.append(f"/api/ask unexpected mode {data.get('mode')}")
         if "sources" not in data:
             errors.append("/api/ask missing sources")
@@ -438,6 +438,48 @@ def check_app(errors: list) -> None:
             errors.append("/api/ask missing ranked candidates")
         elif "score" not in cands[0]:
             errors.append("/api/ask candidate missing score")
+        if "tools" not in data:
+            errors.append("/api/ask missing tools field")
+
+    r = client.get("/api/tools")
+    if r.status_code != 200:
+        errors.append(f"/api/tools -> {r.status_code}")
+    else:
+        body = r.json()
+        names = {t.get("name") for t in body.get("tools") or []}
+        for want in ("list_roles", "skills_for", "contact"):
+            if want not in names:
+                errors.append(f"/api/tools missing {want}")
+
+    r = client.post("/api/tools/run", json={"name": "contact", "arguments": {}})
+    if r.status_code != 200:
+        errors.append(f"/api/tools/run contact -> {r.status_code}")
+    else:
+        result = (r.json().get("result") or {})
+        if "arunr7787@gmail.com" not in (result.get("email") or ""):
+            errors.append("/api/tools/run contact missing email")
+
+    r = client.post(
+        "/api/tools/run",
+        json={"name": "skills_for", "arguments": {"topic": "kubernetes"}},
+    )
+    if r.status_code != 200:
+        errors.append(f"/api/tools/run skills_for -> {r.status_code}")
+    else:
+        skills = ((r.json().get("result") or {}).get("skills") or "").lower()
+        if "kubernetes" not in skills and "argo" not in skills:
+            errors.append("/api/tools/run skills_for missed kubernetes content")
+
+    r = client.post("/api/ask", json={"question": "What is your email contact?"})
+    if r.status_code != 200:
+        errors.append(f"/api/ask contact -> {r.status_code}")
+    else:
+        body = r.json()
+        tools = body.get("tools") or []
+        if not any(t.get("name") == "contact" for t in tools):
+            errors.append("/api/ask contact question did not call contact tool")
+        if "arunr7787@gmail.com" not in (body.get("answer") or ""):
+            errors.append("/api/ask contact answer missing email")
 
     # Without a key, ask must not claim openai sources.
     if not os.environ.get("OPENAI_API_KEY", "").strip():
@@ -447,7 +489,7 @@ def check_app(errors: list) -> None:
             sources = [c.get("source", "") for c in body.get("candidates") or []]
             if any(s.startswith("openai:") for s in sources):
                 errors.append("/api/ask used openai candidates without OPENAI_API_KEY")
-            if body.get("mode") not in ("ranked", "fallback"):
+            if body.get("mode") not in ("ranked", "fallback", "tools"):
                 errors.append(f"/api/ask mode without key unexpected: {body.get('mode')}")
 
     r = client.post("/api/ask", json={"question": ""})
@@ -476,7 +518,10 @@ def check_app(errors: list) -> None:
     ]
     with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}):
         with patch("answers.httpx.post", return_value=fake) as mocked:
-            text, mode, ranked = answers.answer_from_context("AWS EKS?", hits)
+            text, mode, ranked, tools_used = answers.answer_from_context(
+                "How do you approach zone power-loss recovery?",
+                hits,
+            )
             if mode != "ranked":
                 errors.append(f"mocked OpenAI path mode={mode}")
             if "EKS" not in text and "AWS" not in text:
@@ -485,8 +530,10 @@ def check_app(errors: list) -> None:
                 errors.append("ranking picked off-topic candidate")
             if len(ranked) < 2:
                 errors.append("ranking returned too few candidates")
-            if not mocked.called:
+            if mocked.call_count < 1:
                 errors.append("mocked OpenAI httpx.post was not called")
+            if tools_used is None:
+                errors.append("mocked OpenAI path missing tools_used")
 
     import rank
 

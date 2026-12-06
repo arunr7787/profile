@@ -14,6 +14,7 @@ from evals import history as eval_history
 from evals import run_evals
 from obs import Timer, log_ask, log_retrieve, recent as obs_recent
 from rag import cite, rebuild, retrieve, stored_chunks
+from tools import TOOL_SPECS, run_tool
 
 ROOT = Path(__file__).resolve().parent
 
@@ -36,6 +37,11 @@ class RetrieveRequest(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
+
+
+class ToolRunRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=64)
+    arguments: Optional[dict] = None
 
 
 class ReindexRequest(BaseModel):
@@ -81,15 +87,42 @@ def retrieve_chunks(body: RetrieveRequest):
         raise
 
 
+@app.get("/api/tools")
+def list_tools():
+    tools = [
+        {
+            "name": t["function"]["name"],
+            "description": t["function"]["description"],
+            "parameters": t["function"].get("parameters") or {},
+        }
+        for t in TOOL_SPECS
+    ]
+    return {"count": len(tools), "tools": tools}
+
+
+@app.post("/api/tools/run")
+def tools_run(body: ToolRunRequest):
+    name = body.name.strip()
+    allowed = {t["function"]["name"] for t in TOOL_SPECS}
+    if name not in allowed:
+        raise HTTPException(status_code=400, detail="Unknown tool")
+    result = run_tool(name, body.arguments or {})
+    return {"name": name, "arguments": body.arguments or {}, "result": result}
+
+
 @app.post("/api/ask")
 def ask(body: AskRequest):
     timer = Timer()
     question = body.question.strip()
     try:
         hits = retrieve(question, top_k=3)
-        answer, mode, ranked = answer_from_context(question, hits)
+        answer, mode, ranked, tools_used = answer_from_context(question, hits)
         sources = cite(hits)
         candidates = [{"source": c["source"], "score": c["score"]} for c in ranked]
+        tools_out = [
+            {"name": t["name"], "arguments": t.get("arguments") or {}}
+            for t in tools_used
+        ]
         log_ask(
             question=question,
             mode=mode,
@@ -97,6 +130,7 @@ def ask(body: AskRequest):
             sources=sources,
             candidates=candidates,
             latency_ms=timer.ms(),
+            tools=tools_out,
         )
         return {
             "question": question,
@@ -104,6 +138,14 @@ def ask(body: AskRequest):
             "mode": mode,
             "sources": sources,
             "candidates": candidates,
+            "tools": [
+                {
+                    "name": t["name"],
+                    "arguments": t.get("arguments") or {},
+                    "result": t.get("result"),
+                }
+                for t in tools_used
+            ],
         }
     except Exception as exc:
         log_ask(

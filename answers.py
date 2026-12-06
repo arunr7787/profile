@@ -1,12 +1,16 @@
+import json
 import os
+from typing import Any, Optional
 
 import httpx
 
 from rank import rank_candidates
+from tools import TOOL_SPECS, format_tool_answer, pick_tools, run_tool
 
 SYSTEM = (
     "You answer questions about Arun Prakash using only the provided profile "
-    "context. Speak in first person as Arun. Be concise and concrete. "
+    "context and tool results. Speak in first person as Arun. Be concise and "
+    "concrete. Prefer tools for roles, skills, and contact when relevant. "
     "If the context does not cover the question, say you do not have that "
     "detail in the profile and suggest a related topic that is covered. "
     "Do not invent experience. Do not mention prompts, models, stubs, or retrieval."
@@ -46,6 +50,110 @@ def _context_block(hits: list) -> str:
     return "\n\n".join(parts)
 
 
+def _run_picked_tools(question: str) -> list[dict[str, Any]]:
+    calls = pick_tools(question)
+    rows = []
+    for call in calls:
+        name = call["name"]
+        args = call.get("arguments") or {}
+        rows.append({"name": name, "arguments": args, "result": run_tool(name, args)})
+    return rows
+
+
+def _headers(key: str) -> dict:
+    return {
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json",
+    }
+
+
+def _user_prompt(question: str, hits: list, tool_results: list[dict]) -> str:
+    tool_block = json.dumps(
+        [{"name": t["name"], "result": t["result"]} for t in tool_results],
+        ensure_ascii=False,
+    )
+    return (
+        f"Profile context:\n{_context_block(hits)}\n\n"
+        f"Tool results:\n{tool_block}\n\n"
+        f"Question: {question.strip()}"
+    )
+
+
+def _choices_to_candidates(choices: list) -> list[dict]:
+    out = []
+    for i, choice in enumerate(choices or []):
+        text = (choice.get("message") or {}).get("content", "").strip()
+        if text:
+            out.append({"text": text, "source": f"openai:{i + 1}"})
+    return out
+
+
+def _openai_with_tools(
+    question: str, hits: list, key: str, tool_results: list[dict]
+) -> Optional[list[dict]]:
+    """One optional model tool round, then n=3 final candidates."""
+    model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+    user = _user_prompt(question, hits, tool_results)
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": user},
+    ]
+    probe = httpx.post(
+        "https://api.openai.com/v1/chat/completions",
+        headers=_headers(key),
+        json={
+            "model": model,
+            "temperature": 0.3,
+            "messages": messages,
+            "tools": TOOL_SPECS,
+            "tool_choice": "auto",
+        },
+        timeout=45.0,
+    )
+    probe.raise_for_status()
+    msg = ((probe.json().get("choices") or [{}])[0].get("message")) or {}
+    tool_calls = msg.get("tool_calls") or []
+    if tool_calls:
+        messages.append(msg)
+        for tc in tool_calls:
+            fn = tc.get("function") or {}
+            name = fn.get("name") or ""
+            raw_args = fn.get("arguments") or "{}"
+            try:
+                args = json.loads(raw_args) if isinstance(raw_args, str) else (raw_args or {})
+            except json.JSONDecodeError:
+                args = {}
+            result = run_tool(name, args)
+            tool_results.append({"name": name, "arguments": args, "result": result})
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.get("id") or name,
+                    "content": json.dumps(result, ensure_ascii=False),
+                }
+            )
+        final_messages = messages
+    else:
+        final_messages = [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": _user_prompt(question, hits, tool_results)},
+        ]
+
+    follow = httpx.post(
+        "https://api.openai.com/v1/chat/completions",
+        headers=_headers(key),
+        json={
+            "model": model,
+            "temperature": 0.5,
+            "n": 3,
+            "messages": final_messages,
+        },
+        timeout=45.0,
+    )
+    follow.raise_for_status()
+    return _choices_to_candidates(follow.json().get("choices") or []) or None
+
+
 def _openai_candidates(question: str, hits: list, key: str) -> list[dict]:
     model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
     user = (
@@ -54,10 +162,7 @@ def _openai_candidates(question: str, hits: list, key: str) -> list[dict]:
     )
     resp = httpx.post(
         "https://api.openai.com/v1/chat/completions",
-        headers={
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json",
-        },
+        headers=_headers(key),
         json={
             "model": model,
             "temperature": 0.5,
@@ -70,37 +175,51 @@ def _openai_candidates(question: str, hits: list, key: str) -> list[dict]:
         timeout=45.0,
     )
     resp.raise_for_status()
-    choices = resp.json().get("choices") or []
-    out = []
-    for i, choice in enumerate(choices):
-        text = (choice.get("message") or {}).get("content", "").strip()
-        if text:
-            out.append({"text": text, "source": f"openai:{i + 1}"})
-    return out
+    return _choices_to_candidates(resp.json().get("choices") or [])
 
 
-def answer_from_context(question: str, hits: list) -> tuple[str, str, list]:
+def answer_from_context(question: str, hits: list) -> tuple[str, str, list, list]:
     """
-    Return (best_answer, mode, ranked_candidates).
-    mode: 'ranked' when multiple scored; 'fallback' when only snippets / no hits.
+    Return (best_answer, mode, ranked_candidates, tools_used).
+    mode: 'tools' | 'ranked' | 'fallback'
     """
+    tools_used = _run_picked_tools(question)
+    tool_answer = format_tool_answer(question, tools_used)
+
     candidates = _fallback_candidates(hits)
+    if tool_answer:
+        candidates.insert(0, {"text": tool_answer, "source": "tools"})
 
     key = os.environ.get("OPENAI_API_KEY", "").strip()
     used_openai = False
     if hits and key:
         try:
-            openai_ones = _openai_candidates(question, hits, key)
+            openai_ones = _openai_with_tools(question, hits, key, tools_used)
+            if not openai_ones:
+                openai_ones = _openai_candidates(question, hits, key)
             if openai_ones:
                 candidates = openai_ones + candidates
                 used_openai = True
         except Exception:
-            pass
+            try:
+                openai_ones = _openai_candidates(question, hits, key)
+                if openai_ones:
+                    candidates = openai_ones + candidates
+                    used_openai = True
+            except Exception:
+                pass
 
     ranked = rank_candidates(question, candidates, hits)
     if not ranked:
-        return _fallback(hits), "fallback", []
+        if tool_answer:
+            return tool_answer, "tools", [], tools_used
+        return _fallback(hits), "fallback", [], tools_used
 
     best = ranked[0]["text"]
-    mode = "ranked" if used_openai or len(ranked) > 1 else "fallback"
-    return best, mode, ranked
+    if tools_used and ranked[0].get("source") == "tools":
+        mode = "tools"
+    elif used_openai or len(ranked) > 1:
+        mode = "ranked"
+    else:
+        mode = "fallback"
+    return best, mode, ranked, tools_used
