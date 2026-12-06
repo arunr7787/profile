@@ -386,6 +386,8 @@ def check_app(errors: list) -> None:
             if "score" not in chunk or "text" not in chunk:
                 errors.append("/api/retrieve chunk missing score or text")
                 break
+        if "sources" not in data or not data["sources"]:
+            errors.append("/api/retrieve missing sources citations")
 
     r = client.post("/api/retrieve", json={"question": "Go Lambdas SQS"})
     if r.status_code != 200:
@@ -457,6 +459,30 @@ def check_app(errors: list) -> None:
                 errors.append("mocked OpenAI answer missing expected content")
             if not mocked.called:
                 errors.append("mocked OpenAI httpx.post was not called")
+
+    # RAG pipeline stages (separate from chat handler).
+    import rag
+
+    info = rag.rebuild()
+    if info.get("count", 0) < 3:
+        errors.append(f"rag.rebuild count {info.get('count')}")
+    raw = rag.ingest()
+    if "Kubernetes" not in raw and "AWS" not in raw:
+        errors.append("rag.ingest missing profile text")
+    pieces = rag.chunk(raw)
+    if len(pieces) < 3:
+        errors.append(f"rag.chunk produced {len(pieces)} pieces")
+    vec = rag.embed("kubernetes argo cluster")
+    if "kubernetes" not in vec:
+        errors.append("rag.embed missing expected token")
+    hits = rag.retrieve("Kubernetes Argo CD clusters", top_k=3)
+    if not hits:
+        errors.append("rag.retrieve returned nothing")
+    elif not any("Kubernetes" in h.get("title", "") for h in hits):
+        errors.append(f"rag.retrieve titles unexpected: {[h.get('title') for h in hits]}")
+    citations = rag.cite(hits)
+    if not citations or "id" not in citations[0] or "title" not in citations[0]:
+        errors.append("rag.cite missing id/title")
 
 
 def main() -> int:

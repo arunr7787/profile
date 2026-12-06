@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from answers import answer_from_context
-from knowledge import load_chunks, retrieve
+from rag import cite, retrieve, stored_chunks
 
 ROOT = Path(__file__).resolve().parent
 
@@ -38,7 +38,7 @@ def health():
 
 @app.get("/api/chunks")
 def chunks():
-    items = load_chunks()
+    items = stored_chunks()
     return {"count": len(items), "chunks": items}
 
 
@@ -49,6 +49,7 @@ def retrieve_chunks(body: RetrieveRequest):
         "question": body.question.strip(),
         "count": len(items),
         "chunks": items,
+        "sources": cite(items),
     }
 
 
@@ -61,9 +62,7 @@ def ask(body: AskRequest):
         "question": question,
         "answer": answer,
         "mode": mode,
-        "sources": [
-            {"id": h["id"], "title": h["title"], "score": h["score"]} for h in hits
-        ],
+        "sources": cite(hits),
     }
 
 

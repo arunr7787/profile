@@ -9,11 +9,14 @@ python3 -m uvicorn app:app --host 0.0.0.0 --port 8899
 
 Open http://localhost:8899 (or http://bots:8899 on Tailscale).
 
-Profile text lives in `data/profile.md` and is exposed as chunks at `/api/chunks`.
-`POST /api/retrieve` scores those chunks against a question and returns the top matches.
-`POST /api/ask` answers from retrieved chunks. With `OPENAI_API_KEY` set it uses
-OpenAI (`OPENAI_MODEL`, default `gpt-4o-mini`); otherwise it returns a short
-snippet from the top match.
+Profile text lives in `data/profile.md`. The RAG pipeline in `rag.py` runs
+ingest → chunk → embed → store → retrieve → cite (term-frequency vectors in memory).
+
+- `GET /api/chunks` — stored chunks
+- `POST /api/retrieve` — top matches + sources
+- `POST /api/ask` — answer from retrieved chunks. With `OPENAI_API_KEY` set it uses
+  OpenAI (`OPENAI_MODEL`, default `gpt-4o-mini`); otherwise a short snippet from the
+  top match. Chat UI is separate from the pipeline module.
 
 ## Checks
 
