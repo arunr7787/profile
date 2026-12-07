@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -15,6 +15,7 @@ from evals import run_evals
 from guardrails import check_input
 from obs import Timer, log_ask, log_retrieve, recent as obs_recent
 from rag import cite, rebuild, retrieve, stored_chunks
+from stream import iter_answer_sse
 from tools import TOOL_SPECS, run_tool
 
 ROOT = Path(__file__).resolve().parent
@@ -111,64 +112,68 @@ def tools_run(body: ToolRunRequest):
     return {"name": name, "arguments": body.arguments or {}, "result": result}
 
 
+def _ask_payload(question: str, timer: Timer) -> dict[str, Any]:
+    blocked = check_input(question)
+    if blocked:
+        log_ask(
+            question=question,
+            mode="guarded",
+            answer=blocked["message"],
+            sources=[],
+            candidates=[],
+            latency_ms=timer.ms(),
+            tools=[],
+        )
+        return {
+            "question": question,
+            "answer": blocked["message"],
+            "mode": "guarded",
+            "guardrail": blocked["reason"],
+            "sources": [],
+            "candidates": [],
+            "tools": [],
+        }
+
+    hits = retrieve(question, top_k=3)
+    answer, mode, ranked, tools_used = answer_from_context(question, hits)
+    sources = cite(hits)
+    candidates = [{"source": c["source"], "score": c["score"]} for c in ranked]
+    tools_out = [
+        {"name": t["name"], "arguments": t.get("arguments") or {}}
+        for t in tools_used
+    ]
+    log_ask(
+        question=question,
+        mode=mode,
+        answer=answer,
+        sources=sources,
+        candidates=candidates,
+        latency_ms=timer.ms(),
+        tools=tools_out,
+    )
+    return {
+        "question": question,
+        "answer": answer,
+        "mode": mode,
+        "sources": sources,
+        "candidates": candidates,
+        "tools": [
+            {
+                "name": t["name"],
+                "arguments": t.get("arguments") or {},
+                "result": t.get("result"),
+            }
+            for t in tools_used
+        ],
+    }
+
+
 @app.post("/api/ask")
 def ask(body: AskRequest):
     timer = Timer()
     question = body.question.strip()
     try:
-        blocked = check_input(question)
-        if blocked:
-            log_ask(
-                question=question,
-                mode="guarded",
-                answer=blocked["message"],
-                sources=[],
-                candidates=[],
-                latency_ms=timer.ms(),
-                tools=[],
-            )
-            return {
-                "question": question,
-                "answer": blocked["message"],
-                "mode": "guarded",
-                "guardrail": blocked["reason"],
-                "sources": [],
-                "candidates": [],
-                "tools": [],
-            }
-
-        hits = retrieve(question, top_k=3)
-        answer, mode, ranked, tools_used = answer_from_context(question, hits)
-        sources = cite(hits)
-        candidates = [{"source": c["source"], "score": c["score"]} for c in ranked]
-        tools_out = [
-            {"name": t["name"], "arguments": t.get("arguments") or {}}
-            for t in tools_used
-        ]
-        log_ask(
-            question=question,
-            mode=mode,
-            answer=answer,
-            sources=sources,
-            candidates=candidates,
-            latency_ms=timer.ms(),
-            tools=tools_out,
-        )
-        return {
-            "question": question,
-            "answer": answer,
-            "mode": mode,
-            "sources": sources,
-            "candidates": candidates,
-            "tools": [
-                {
-                    "name": t["name"],
-                    "arguments": t.get("arguments") or {},
-                    "result": t.get("result"),
-                }
-                for t in tools_used
-            ],
-        }
+        return _ask_payload(question, timer)
     except Exception as exc:
         log_ask(
             question=question,
@@ -180,6 +185,47 @@ def ask(body: AskRequest):
             error=str(exc),
         )
         raise
+
+
+@app.post("/api/ask/stream")
+def ask_stream(body: AskRequest):
+    timer = Timer()
+    question = body.question.strip()
+
+    def event_gen():
+        try:
+            payload = _ask_payload(question, timer)
+            yield from iter_answer_sse(payload.get("answer") or "", payload)
+        except Exception as exc:
+            log_ask(
+                question=question,
+                mode="error",
+                answer="",
+                sources=[],
+                candidates=[],
+                latency_ms=timer.ms(),
+                error=str(exc),
+            )
+            yield from iter_answer_sse(
+                "Could not answer right now. Try again in a moment.",
+                {
+                    "question": question,
+                    "answer": "Could not answer right now. Try again in a moment.",
+                    "mode": "error",
+                    "sources": [],
+                    "candidates": [],
+                    "tools": [],
+                },
+            )
+
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 def _check_admin_token(x_reindex_token: Optional[str]) -> None:

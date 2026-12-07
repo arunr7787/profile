@@ -269,9 +269,25 @@
       function addBubble(role, text) {
         var el = document.createElement("div");
         el.className = "chat-bubble " + role;
-        el.textContent = text;
+        el.textContent = text || "";
         log.appendChild(el);
         log.scrollTop = log.scrollHeight;
+        return el;
+      }
+
+      function readSse(buffer, onEvent) {
+        var parts = buffer.split("\n\n");
+        var rest = parts.pop() || "";
+        parts.forEach(function (block) {
+          var event = "message";
+          var data = "";
+          block.split("\n").forEach(function (line) {
+            if (line.indexOf("event:") === 0) event = line.slice(6).trim();
+            if (line.indexOf("data:") === 0) data += line.slice(5).trim();
+          });
+          if (data) onEvent(event, data);
+        });
+        return rest;
       }
 
       form.addEventListener("submit", function (ev) {
@@ -281,22 +297,46 @@
         input.value = "";
         hint.hidden = true;
         addBubble("user", question);
+        var bot = addBubble("bot", "");
         var btn = form.querySelector("button");
         btn.disabled = true;
 
-        fetch("/api/ask", {
+        fetch("/api/ask/stream", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
           body: JSON.stringify({ question: question }),
         })
           .then(function (res) {
-            if (!res.ok) throw new Error("ask failed");
-            return res.json();
-          })
-          .then(function (data) {
-            addBubble("bot", data.answer || "No answer.");
+            if (!res.ok || !res.body) throw new Error("ask stream failed");
+            var reader = res.body.getReader();
+            var decoder = new TextDecoder();
+            var buf = "";
+            function pump() {
+              return reader.read().then(function (result) {
+                if (result.done) return;
+                buf += decoder.decode(result.value, { stream: true });
+                buf = readSse(buf, function (event, data) {
+                  var parsed;
+                  try {
+                    parsed = JSON.parse(data);
+                  } catch (e) {
+                    return;
+                  }
+                  if (event === "token" && parsed.text) {
+                    bot.textContent += parsed.text;
+                    log.scrollTop = log.scrollHeight;
+                  }
+                  if (event === "done" && parsed.answer && !bot.textContent) {
+                    bot.textContent = parsed.answer;
+                  }
+                });
+                return pump();
+              });
+            }
+            return pump();
           })
           .catch(function () {
+            if (!bot.textContent) bot.textContent = "No answer.";
             hint.textContent = "Could not reach the ask API. Try again in a moment.";
             hint.hidden = false;
           })
