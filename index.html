@@ -275,6 +275,60 @@
         return el;
       }
 
+      function addBotTurn() {
+        var turn = document.createElement("div");
+        turn.className = "chat-turn";
+        var bot = document.createElement("div");
+        bot.className = "chat-bubble bot";
+        bot.textContent = "";
+        turn.appendChild(bot);
+        log.appendChild(turn);
+        log.scrollTop = log.scrollHeight;
+        return { turn: turn, bot: bot };
+      }
+
+      function addFeedback(turn, question, answer, mode) {
+        if (!turn || turn.querySelector(".chat-feedback")) return;
+        var row = document.createElement("div");
+        row.className = "chat-feedback";
+        row.innerHTML =
+          '<button type="button" data-rating="up" aria-label="Helpful">Helpful</button>' +
+          '<button type="button" data-rating="down" aria-label="Not helpful">Not helpful</button>';
+        turn.appendChild(row);
+        row.addEventListener("click", function (ev) {
+          var target = ev.target;
+          if (!target || !target.getAttribute) return;
+          var rating = target.getAttribute("data-rating");
+          if (!rating) return;
+          var buttons = row.querySelectorAll("button");
+          buttons.forEach(function (b) {
+            b.disabled = true;
+          });
+          fetch("/api/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              rating: rating,
+              question: question || "",
+              answer: answer || "",
+              mode: mode || "",
+            }),
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("feedback failed");
+              row.innerHTML = '<span class="thanks">Thanks for the feedback.</span>';
+            })
+            .catch(function () {
+              buttons.forEach(function (b) {
+                b.disabled = false;
+              });
+              hint.textContent = "Could not save feedback. Try again.";
+              hint.hidden = false;
+            });
+        });
+        log.scrollTop = log.scrollHeight;
+      }
+
       function readSse(buffer, onEvent) {
         var parts = buffer.split("\n\n");
         var rest = parts.pop() || "";
@@ -297,7 +351,9 @@
         input.value = "";
         hint.hidden = true;
         addBubble("user", question);
-        var bot = addBubble("bot", "");
+        var turn = addBotTurn();
+        var bot = turn.bot;
+        var lastPayload = null;
         var btn = form.querySelector("button");
         btn.disabled = true;
 
@@ -326,14 +382,25 @@
                     bot.textContent += parsed.text;
                     log.scrollTop = log.scrollHeight;
                   }
-                  if (event === "done" && parsed.answer && !bot.textContent) {
-                    bot.textContent = parsed.answer;
+                  if (event === "done") {
+                    lastPayload = parsed;
+                    if (parsed.answer && !bot.textContent) {
+                      bot.textContent = parsed.answer;
+                    }
                   }
                 });
                 return pump();
               });
             }
             return pump();
+          })
+          .then(function () {
+            addFeedback(
+              turn.turn,
+              question,
+              (lastPayload && lastPayload.answer) || bot.textContent || "",
+              (lastPayload && lastPayload.mode) || ""
+            );
           })
           .catch(function () {
             if (!bot.textContent) bot.textContent = "No answer.";

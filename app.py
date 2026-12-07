@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field
 from answers import answer_from_context
 from evals import history as eval_history
 from evals import run_evals
+from feedback import recent as feedback_recent
+from feedback import save_feedback
 from guardrails import check_input
 from obs import Timer, log_ask, log_retrieve, recent as obs_recent
 from rag import cite, rebuild, retrieve, stored_chunks
@@ -48,6 +50,13 @@ class ToolRunRequest(BaseModel):
 
 class ReindexRequest(BaseModel):
     source: Optional[str] = None
+
+
+class FeedbackRequest(BaseModel):
+    rating: str = Field(pattern="^(up|down)$")
+    question: str = Field(default="", max_length=2000)
+    answer: str = Field(default="", max_length=4000)
+    mode: Optional[str] = Field(default=None, max_length=64)
 
 
 @app.get("/health")
@@ -187,6 +196,20 @@ def ask(body: AskRequest):
         raise
 
 
+@app.post("/api/feedback")
+def feedback(body: FeedbackRequest):
+    try:
+        row = save_feedback(
+            rating=body.rating,
+            question=body.question,
+            answer=body.answer,
+            mode=body.mode,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"ok": True, "rating": row["rating"], "ts": row["ts"]}
+
+
 @app.post("/api/ask/stream")
 def ask_stream(body: AskRequest):
     timer = Timer()
@@ -277,6 +300,16 @@ def admin_obs(
     _check_admin_token(x_reindex_token)
     rows = obs_recent(limit=max(1, min(limit, 200)))
     return {"count": len(rows), "events": rows}
+
+
+@app.get("/admin/feedback")
+def admin_feedback(
+    limit: int = 50,
+    x_reindex_token: Optional[str] = Header(default=None),
+):
+    _check_admin_token(x_reindex_token)
+    rows = feedback_recent(limit=max(1, min(limit, 200)))
+    return {"count": len(rows), "feedback": rows}
 
 
 @app.get("/")

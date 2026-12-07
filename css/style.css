@@ -471,6 +471,49 @@ h1 {
   color: var(--muted);
 }
 
+.chat-turn {
+  justify-self: start;
+  max-width: 92%;
+  display: grid;
+  gap: 6px;
+}
+
+.chat-turn .chat-bubble.bot {
+  max-width: 100%;
+}
+
+.chat-feedback {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.chat-feedback button {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chat-feedback button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.chat-feedback button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.chat-feedback .thanks {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .chat-form {
   display: flex;
   gap: 10px;

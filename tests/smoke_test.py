@@ -81,6 +81,9 @@ def check_home(html: str, errors: list, prefix: str = "") -> None:
         'id="chat-form"',
         "/api/ask/stream",
         "text/event-stream",
+        "/api/feedback",
+        "Helpful",
+        "Not helpful",
     ):
         if needle not in html:
             errors.append(f"{p}home missing {needle}")
@@ -231,6 +234,7 @@ def check_css(css: str, errors: list, prefix: str = "") -> None:
         ".contact-block",
         ".timeline",
         ".chat",
+        ".chat-feedback",
         "nav a.active",
         "header",
         "@media",
@@ -509,6 +513,34 @@ def check_app(errors: list) -> None:
     else:
         if "event: done" not in r.text or "guarded" not in r.text:
             errors.append("/api/ask/stream jailbreak should stream guarded done")
+
+    r = client.post(
+        "/api/feedback",
+        json={
+            "rating": "up",
+            "question": "Kubernetes work?",
+            "answer": "I run large Kubernetes fleets.",
+            "mode": "ranked",
+        },
+    )
+    if r.status_code != 200:
+        errors.append(f"/api/feedback -> {r.status_code}")
+    else:
+        body = r.json()
+        if not body.get("ok") or body.get("rating") != "up":
+            errors.append("/api/feedback unexpected payload")
+
+    r = client.post("/api/feedback", json={"rating": "sideways", "question": "x"})
+    if r.status_code == 200:
+        errors.append("/api/feedback should reject invalid rating")
+
+    r = client.get("/admin/feedback")
+    if r.status_code != 200:
+        errors.append(f"/admin/feedback -> {r.status_code}")
+    else:
+        body = r.json()
+        if body.get("count", 0) < 1:
+            errors.append("/admin/feedback empty after submit")
 
     r = client.get("/api/tools")
     if r.status_code != 200:
