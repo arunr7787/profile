@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from answers import answer_from_context
 from evals import history as eval_history
 from evals import run_evals
+from guardrails import check_input
 from obs import Timer, log_ask, log_retrieve, recent as obs_recent
 from rag import cite, rebuild, retrieve, stored_chunks
 from tools import TOOL_SPECS, run_tool
@@ -115,6 +116,27 @@ def ask(body: AskRequest):
     timer = Timer()
     question = body.question.strip()
     try:
+        blocked = check_input(question)
+        if blocked:
+            log_ask(
+                question=question,
+                mode="guarded",
+                answer=blocked["message"],
+                sources=[],
+                candidates=[],
+                latency_ms=timer.ms(),
+                tools=[],
+            )
+            return {
+                "question": question,
+                "answer": blocked["message"],
+                "mode": "guarded",
+                "guardrail": blocked["reason"],
+                "sources": [],
+                "candidates": [],
+                "tools": [],
+            }
+
         hits = retrieve(question, top_k=3)
         answer, mode, ranked, tools_used = answer_from_context(question, hits)
         sources = cite(hits)
