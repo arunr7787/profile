@@ -769,6 +769,26 @@ def check_app(errors: list) -> None:
     if not citations or "id" not in citations[0] or "title" not in citations[0]:
         errors.append("rag.cite missing id/title")
 
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for needle in (
+        "http://bots:8899",
+        "0.0.0.0",
+        "8899",
+        "OPENAI_API_KEY",
+        "/api/ask/stream",
+        "/api/feedback",
+        ".env.example",
+    ):
+        if needle not in readme:
+            errors.append(f"README missing {needle}")
+    env_example = ROOT / ".env.example"
+    if not env_example.is_file():
+        errors.append("missing .env.example")
+    else:
+        sample = env_example.read_text(encoding="utf-8")
+        if "OPENAI_API_KEY" not in sample or "REINDEX_TOKEN" not in sample:
+            errors.append(".env.example missing expected keys")
+
 
 def main() -> int:
     live = "--live" in sys.argv or "--live-only" in sys.argv

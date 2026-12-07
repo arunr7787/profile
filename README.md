@@ -1,36 +1,73 @@
 # Profile
 
-Personal site. FastAPI serves the static page.
+Personal site for Arun Prakash — Cloud DevOps Platform Engineer and AI Engineer.
+FastAPI serves the pages plus a small profile Q&A stack (RAG, tools, evals).
+
+## Run
+
+Needs Python 3.10+.
 
 ```bash
 python3 -m pip install -r requirements.txt
+cp .env.example .env   # optional — edit keys
 python3 -m uvicorn app:app --host 0.0.0.0 --port 8899
 ```
 
-Open http://localhost:8899 (or http://bots:8899 on Tailscale).
+| Where | URL |
+|-------|-----|
+| Local | http://127.0.0.1:8899 |
+| Tailscale (mobile) | http://bots:8899 |
 
-Profile text lives in `data/profile.md`. The RAG pipeline in `rag.py` runs
-ingest → chunk → embed → store → retrieve → cite (term-frequency vectors in memory).
+Port **8899**, bind **0.0.0.0** so LAN and Tailscale both work. On the Mac Mini
+the app usually runs under LaunchAgent `com.arunr.profile-app`.
 
+## Environment
+
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `OPENAI_API_KEY` | No | GPT answers; without it, ranked profile snippets / tools still work |
+| `OPENAI_MODEL` | No | Default `gpt-4o-mini` |
+| `REINDEX_TOKEN` | No | If set, `/admin/*` needs header `X-Reindex-Token` |
+
+See `.env.example`. Do not commit `.env` or real keys.
+
+## Knowledge / RAG
+
+Profile text lives in `data/profile.md`. `rag.py` runs
+ingest → chunk → embed → store → retrieve → cite (term-frequency vectors).
+
+Reindex after editing the profile:
+
+```bash
+python3 scripts/reindex.py
+# or POST /admin/reindex
+```
+
+## Main routes
+
+- `GET /health` — liveness
 - `GET /api/chunks` — stored chunks
 - `POST /api/retrieve` — top matches + sources
-- `POST /api/ask` — retrieve chunks, build a few candidate answers, score/rank,
-  return the best. With `OPENAI_API_KEY` set it asks OpenAI for 3 variants
-  (`OPENAI_MODEL`, default `gpt-4o-mini`) plus chunk snippets; otherwise it ranks
-  snippets only. Response includes `candidates` scores. Chat UI shows the winner.
-- `POST /admin/reindex` — reload `data/profile.md` into the store (optional
-  `REINDEX_TOKEN` via `X-Reindex-Token`). CLI: `python3 scripts/reindex.py`.
-- `POST /admin/evals` — run fixed questions in `data/evals.json`, score theme
-  hits, append to `data/eval_history.jsonl`. CLI: `python3 scripts/run_evals.py`.
-- `GET /admin/evals/history` — recent pass rates over time.
-- `GET /admin/obs` — recent ask/retrieve logs (latency_ms, retrieval hits, token
-  estimates, errors) from `data/obs.jsonl`.
+- `POST /api/ask` — retrieve, optional tools, rank, answer (JSON)
+- `POST /api/ask/stream` — same answer as SSE (`meta` / `token` / `done`); home chat uses this
+- `GET /api/tools` — allowlisted tools (`list_roles`, `skills_for`, `contact`)
+- `POST /api/tools/run` — run one tool
+- `POST /api/feedback` — thumbs up/down (`rating`: `up`|`down`) for eval tuning
+- `POST /admin/reindex` — reload knowledge store
+- `POST /admin/evals` — golden questions in `data/evals.json`
+- `GET /admin/evals/history` — pass rates over time
+- `GET /admin/obs` — ask/retrieve logs (`data/obs.jsonl`)
+- `GET /admin/feedback` — recent feedback (`data/feedback.jsonl`)
+
+Guardrails on ask: refuse jailbreaks, off-topic, and private PII requests
+(`mode: guarded`).
 
 ## Checks
 
 ```bash
 python3 tests/smoke_test.py
 python3 tests/smoke_test.py --live
+python3 tests/smoke_test.py --live-only
 ```
 
-`--live` also hits the running server on port 8899 (UI + CSS).
+`--live` / `--live-only` hit the process on port 8899 (UI, CSS, APIs).
