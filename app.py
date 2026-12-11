@@ -9,12 +9,13 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from answers import answer_from_context
+from answers import ai_answer
 from evals import history as eval_history
 from evals import run_evals
 from feedback import recent as feedback_recent
 from feedback import save_feedback
-from guardrails import check_input
+from faq import GREETING, OUT_OF_SCOPE, not_covered, prepared_reply, starters
+from guardrails import check_unsafe
 from obs import Timer, log_ask, log_retrieve, recent as obs_recent
 from rag import cite, rebuild, retrieve, stored_chunks
 from stream import iter_answer_sse
@@ -121,60 +122,53 @@ def tools_run(body: ToolRunRequest):
     return {"name": name, "arguments": body.arguments or {}, "result": result}
 
 
+def _ai_reply(question: str) -> dict[str, Any]:
+    hits = retrieve(question, top_k=5) or stored_chunks()
+    found = ai_answer(question, hits)
+    if not found:
+        return not_covered()
+    answer, ranked, tools_used = found
+    if "OUT_OF_SCOPE" in answer:
+        return {**not_covered(), "answer": OUT_OF_SCOPE, "mode": "guarded", "guardrail": "off_topic"}
+    return {
+        "answer": answer,
+        "mode": "ai",
+        "guardrail": "",
+        "suggestions": starters()[:3],
+        "sources": cite(hits[:3]) if "score" in hits[0] else [],
+        "candidates": [{"source": c["source"], "score": c["score"]} for c in ranked],
+        "tools": tools_used,
+    }
+
+
 def _ask_payload(question: str, timer: Timer) -> dict[str, Any]:
-    blocked = check_input(question)
+    blocked = check_unsafe(question)
     if blocked:
-        log_ask(
-            question=question,
-            mode="guarded",
-            answer=blocked["message"],
-            sources=[],
-            candidates=[],
-            latency_ms=timer.ms(),
-            tools=[],
-        )
-        return {
-            "question": question,
+        reply = {
             "answer": blocked["message"],
             "mode": "guarded",
             "guardrail": blocked["reason"],
-            "sources": [],
-            "candidates": [],
-            "tools": [],
+            "suggestions": starters()[:3],
         }
+    else:
+        reply = prepared_reply(question) or _ai_reply(question)
 
-    hits = retrieve(question, top_k=3)
-    answer, mode, ranked, tools_used = answer_from_context(question, hits)
-    sources = cite(hits)
-    candidates = [{"source": c["source"], "score": c["score"]} for c in ranked]
-    tools_out = [
-        {"name": t["name"], "arguments": t.get("arguments") or {}}
-        for t in tools_used
-    ]
+    payload = {"question": question, "sources": [], "candidates": [], "tools": [], **reply}
     log_ask(
         question=question,
-        mode=mode,
-        answer=answer,
-        sources=sources,
-        candidates=candidates,
+        mode=payload["mode"],
+        answer=payload["answer"],
+        sources=payload["sources"],
+        candidates=payload["candidates"],
         latency_ms=timer.ms(),
-        tools=tools_out,
+        tools=[{"name": t["name"], "arguments": t.get("arguments") or {}} for t in payload["tools"]],
     )
-    return {
-        "question": question,
-        "answer": answer,
-        "mode": mode,
-        "sources": sources,
-        "candidates": candidates,
-        "tools": [
-            {
-                "name": t["name"],
-                "arguments": t.get("arguments") or {},
-                "result": t.get("result"),
-            }
-            for t in tools_used
-        ],
-    }
+    return payload
+
+
+@app.get("/api/chat/start")
+def chat_start():
+    return {"greeting": GREETING, "suggestions": starters()}
 
 
 @app.post("/api/ask")
@@ -329,3 +323,4 @@ def page_view(page: str):
 
 
 app.mount("/css", StaticFiles(directory=ROOT / "css"), name="css")
+app.mount("/js", StaticFiles(directory=ROOT / "js"), name="js")

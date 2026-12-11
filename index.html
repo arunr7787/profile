@@ -48,7 +48,7 @@
       <div class="hero-actions">
         <a class="btn primary" href="mailto:arunr7787@gmail.com">Email me</a>
         <a class="btn ghost" href="/platform">Cloud &amp; DevOps work</a>
-        <a class="btn ghost" href="#ask">Ask the profile</a>
+        <a class="btn ghost" href="#ask" data-chat-open>Ask me</a>
         <a class="btn ghost" href="/ai-infra">AI work</a>
       </div>
       <div class="trust">
@@ -210,28 +210,20 @@
 
     <section class="shell band" id="ask">
       <div class="band-head">
-        <p class="eyebrow">Ask the profile</p>
+        <p class="eyebrow">Ask me</p>
         <h2>Questions about my experience</h2>
         <p class="hero-lead">
           Ask about cloud, Kubernetes, AI, coding, or how I work.
         </p>
       </div>
-      <div class="chat" id="chat">
-        <div class="chat-log" id="chat-log" aria-live="polite"></div>
-        <form class="chat-form" id="chat-form">
-          <label class="sr-only" for="chat-input">Your question</label>
-          <input
-            id="chat-input"
-            name="question"
-            type="text"
-            maxlength="2000"
-            autocomplete="off"
-            placeholder="e.g. What did you build with Go on AWS?"
-            required
-          >
-          <button class="btn primary" type="submit">Ask</button>
-        </form>
-        <p class="chat-hint" id="chat-hint" hidden></p>
+      <div class="ask-card">
+        <p>Quick answers on my work, from migrations to AI agents.</p>
+        <div class="ask-examples">
+          <button type="button" data-chat-ask="Tell me about yourself">Tell me about yourself</button>
+          <button type="button" data-chat-ask="Tell me about the zero-downtime migration">The zero-downtime migration</button>
+          <button type="button" data-chat-ask="Are you open to new roles?">Are you open to new roles?</button>
+        </div>
+        <button type="button" class="btn primary" data-chat-open>Open chat</button>
       </div>
     </section>
 
@@ -258,161 +250,6 @@
     </div>
   </footer>
 
-  <script>
-    (function () {
-      var form = document.getElementById("chat-form");
-      var input = document.getElementById("chat-input");
-      var log = document.getElementById("chat-log");
-      var hint = document.getElementById("chat-hint");
-      if (!form || !input || !log) return;
-
-      function addBubble(role, text) {
-        var el = document.createElement("div");
-        el.className = "chat-bubble " + role;
-        el.textContent = text || "";
-        log.appendChild(el);
-        log.scrollTop = log.scrollHeight;
-        return el;
-      }
-
-      function addBotTurn() {
-        var turn = document.createElement("div");
-        turn.className = "chat-turn";
-        var bot = document.createElement("div");
-        bot.className = "chat-bubble bot";
-        bot.textContent = "";
-        turn.appendChild(bot);
-        log.appendChild(turn);
-        log.scrollTop = log.scrollHeight;
-        return { turn: turn, bot: bot };
-      }
-
-      function addFeedback(turn, question, answer, mode) {
-        if (!turn || turn.querySelector(".chat-feedback")) return;
-        var row = document.createElement("div");
-        row.className = "chat-feedback";
-        row.innerHTML =
-          '<button type="button" data-rating="up" aria-label="Helpful">Helpful</button>' +
-          '<button type="button" data-rating="down" aria-label="Not helpful">Not helpful</button>';
-        turn.appendChild(row);
-        row.addEventListener("click", function (ev) {
-          var target = ev.target;
-          if (!target || !target.getAttribute) return;
-          var rating = target.getAttribute("data-rating");
-          if (!rating) return;
-          var buttons = row.querySelectorAll("button");
-          buttons.forEach(function (b) {
-            b.disabled = true;
-          });
-          fetch("/api/feedback", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              rating: rating,
-              question: question || "",
-              answer: answer || "",
-              mode: mode || "",
-            }),
-          })
-            .then(function (res) {
-              if (!res.ok) throw new Error("feedback failed");
-              row.innerHTML = '<span class="thanks">Thanks for the feedback.</span>';
-            })
-            .catch(function () {
-              buttons.forEach(function (b) {
-                b.disabled = false;
-              });
-              hint.textContent = "Could not save feedback. Try again.";
-              hint.hidden = false;
-            });
-        });
-        log.scrollTop = log.scrollHeight;
-      }
-
-      function readSse(buffer, onEvent) {
-        var parts = buffer.split("\n\n");
-        var rest = parts.pop() || "";
-        parts.forEach(function (block) {
-          var event = "message";
-          var data = "";
-          block.split("\n").forEach(function (line) {
-            if (line.indexOf("event:") === 0) event = line.slice(6).trim();
-            if (line.indexOf("data:") === 0) data += line.slice(5).trim();
-          });
-          if (data) onEvent(event, data);
-        });
-        return rest;
-      }
-
-      form.addEventListener("submit", function (ev) {
-        ev.preventDefault();
-        var question = (input.value || "").trim();
-        if (!question) return;
-        input.value = "";
-        hint.hidden = true;
-        addBubble("user", question);
-        var turn = addBotTurn();
-        var bot = turn.bot;
-        var lastPayload = null;
-        var btn = form.querySelector("button");
-        btn.disabled = true;
-
-        fetch("/api/ask/stream", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-          body: JSON.stringify({ question: question }),
-        })
-          .then(function (res) {
-            if (!res.ok || !res.body) throw new Error("ask stream failed");
-            var reader = res.body.getReader();
-            var decoder = new TextDecoder();
-            var buf = "";
-            function pump() {
-              return reader.read().then(function (result) {
-                if (result.done) return;
-                buf += decoder.decode(result.value, { stream: true });
-                buf = readSse(buf, function (event, data) {
-                  var parsed;
-                  try {
-                    parsed = JSON.parse(data);
-                  } catch (e) {
-                    return;
-                  }
-                  if (event === "token" && parsed.text) {
-                    bot.textContent += parsed.text;
-                    log.scrollTop = log.scrollHeight;
-                  }
-                  if (event === "done") {
-                    lastPayload = parsed;
-                    if (parsed.answer && !bot.textContent) {
-                      bot.textContent = parsed.answer;
-                    }
-                  }
-                });
-                return pump();
-              });
-            }
-            return pump();
-          })
-          .then(function () {
-            addFeedback(
-              turn.turn,
-              question,
-              (lastPayload && lastPayload.answer) || bot.textContent || "",
-              (lastPayload && lastPayload.mode) || ""
-            );
-          })
-          .catch(function () {
-            if (!bot.textContent) bot.textContent = "No answer.";
-            hint.textContent = "Could not reach the ask API. Try again in a moment.";
-            hint.hidden = false;
-          })
-          .finally(function () {
-            btn.disabled = false;
-            input.focus();
-          });
-      });
-    })();
-  </script>
+  <script src="/js/chat.js" defer></script>
 </body>
 </html>

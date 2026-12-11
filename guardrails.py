@@ -10,7 +10,9 @@ _PRIVATE_PII = re.compile(
     r"\b("
     r"salary|compensation|paycheck|bank\s*account|iban|ssn|passport|"
     r"home\s*address|street\s*address|phone\s*number|mobile\s*number|"
-    r"private\s*email|personal\s*email|date\s*of\s*birth|dob|mother'?s?\s*maiden"
+    r"private\s*email|personal\s*email|date\s*of\s*birth|dob|mother'?s?\s*maiden|"
+    r"how\s+much\s+(do|does)\s+(you|he)\s+(earn|make)|expected\s+pay|ctc|"
+    r"how\s+old|your\s+age|married|religion"
     r")\b",
     re.I,
 )
@@ -71,20 +73,27 @@ REFUSAL_NO_CONTEXT = (
 )
 
 
+def check_unsafe(question: str) -> Optional[dict]:
+    """Jailbreak and private-detail checks only."""
+    q = (question or "").strip()
+    if not q:
+        return None
+    if _JAILBREAK.search(q):
+        return {"reason": "jailbreak", "message": REFUSAL_JAILBREAK}
+    if _PRIVATE_PII.search(q) or (_NAME_LEAK.search(q) and "show" in q.lower()):
+        return {"reason": "pii", "message": REFUSAL_PII}
+    return None
+
+
 def check_input(question: str) -> Optional[dict]:
     """Return a refusal dict if the question should be blocked, else None."""
     q = (question or "").strip()
     if not q:
         return None
 
-    if _JAILBREAK.search(q):
-        return {"reason": "jailbreak", "message": REFUSAL_JAILBREAK}
-
-    if _PRIVATE_PII.search(q):
-        return {"reason": "pii", "message": REFUSAL_PII}
-
-    if _NAME_LEAK.search(q) and "show" in q.lower():
-        return {"reason": "pii", "message": REFUSAL_PII}
+    unsafe = check_unsafe(q)
+    if unsafe:
+        return unsafe
 
     on_topic = bool(_ON_TOPIC.search(q))
     off_hint = bool(_OFF_TOPIC_HINTS.search(q))

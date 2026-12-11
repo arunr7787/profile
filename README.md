@@ -25,7 +25,7 @@ the app usually runs under LaunchAgent `com.arunr.profile-app`.
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `OPENAI_API_KEY` | No | GPT answers; without it, ranked profile snippets / tools still work |
+| `OPENAI_API_KEY` | No | AI answers for questions without a prepared one; without it the chat says it is not covered |
 | `OPENAI_MODEL` | No | Default `gpt-4o-mini` |
 | `REINDEX_TOKEN` | No | If set, `/admin/*` needs header `X-Reindex-Token` |
 
@@ -48,7 +48,8 @@ python3 scripts/reindex.py
 - `GET /health` — liveness
 - `GET /api/chunks` — stored chunks
 - `POST /api/retrieve` — top matches + sources
-- `POST /api/ask` — retrieve, optional tools, rank, answer (JSON)
+- `GET /api/chat/start` — greeting and suggested questions
+- `POST /api/ask` — chat reply (JSON): prepared answer, else AI, else "not covered"
 - `POST /api/ask/stream` — same answer as SSE (`meta` / `token` / `done`); home chat uses this
 - `GET /api/tools` — allowlisted tools (`list_roles`, `skills_for`, `contact`)
 - `POST /api/tools/run` — run one tool
@@ -58,6 +59,13 @@ python3 scripts/reindex.py
 - `GET /admin/evals/history` — pass rates over time
 - `GET /admin/obs` — ask/retrieve logs (`data/obs.jsonl`)
 - `GET /admin/feedback` — recent feedback (`data/feedback.jsonl`)
+
+## Chat
+
+`js/chat.js` adds the "Ask me" button to every page. Prepared answers live in
+`data/faq.json` (`faq.py` matches them). The model is only called for questions
+about Arun that have no prepared answer, and only when `OPENAI_API_KEY` is set.
+General topics ("explain AWS") are refused.
 
 Guardrails on ask: refuse jailbreaks, off-topic, and private PII requests
 (`mode: guarded`).
