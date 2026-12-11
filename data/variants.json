@@ -1,0 +1,16 @@
+[
+  {
+    "id": "baseline",
+    "label": "Current prompt, default model"
+  },
+  {
+    "id": "short-prompt",
+    "label": "Short prompt, default model",
+    "prompt": "You are Arun Prakash. Answer in first person, in two or three sentences, using only the profile context."
+  },
+  {
+    "id": "small-model",
+    "label": "Current prompt, smaller model",
+    "model": "gpt-4.1-nano"
+  }
+]

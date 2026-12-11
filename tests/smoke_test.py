@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 from urllib.parse import urlparse
@@ -18,6 +19,7 @@ if str(ROOT) not in sys.path:
 
 from fastapi.testclient import TestClient
 
+import ab
 import faq
 from app import app
 
@@ -159,6 +161,64 @@ def check_chat(client, errors: list) -> None:
         got = client.post("/api/ask", json={"question": "Do you like rainy days?"}).json()
         if got.get("mode") != "guarded" or "OUT_OF_SCOPE" in got.get("answer", ""):
             errors.append("model refusal should show the scope message")
+
+
+def check_ab(client, errors: list) -> None:
+    listed = client.get("/admin/ab").json()
+    ids = [v["id"] for v in listed.get("variants", [])]
+    if ids != ["baseline", "short-prompt", "small-model"]:
+        errors.append(f"/admin/ab variants {ids}")
+
+    with patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
+        with patch("answers.httpx.post") as post:
+            got = client.post("/admin/ab").json()
+            if got.get("ran") is not False or "OPENAI_API_KEY" not in got.get("reason", ""):
+                errors.append(f"/admin/ab without key {got}")
+            if post.called or "winner" in got:
+                errors.append("/admin/ab without key must not call a model or pick a winner")
+
+    for bad in (["nope", "baseline"], ["baseline"]):
+        r = client.post("/admin/ab", json={"variants": bad})
+        if r.status_code != 400:
+            errors.append(f"/admin/ab {bad} -> {r.status_code}, want 400")
+
+    def reply(url, headers=None, json=None, timeout=None):
+        if json["model"] == "broken":
+            raise RuntimeError("model not found")
+        short = json["messages"][0]["content"].startswith("You are Arun")
+        text = "I like travel." if short else "AWS EKS Kubernetes cluster, Argo, AI, Go, incident"
+        fake = MagicMock()
+        fake.json.return_value = {
+            "choices": [{"message": {"content": text}}],
+            "usage": {"total_tokens": 10},
+        }
+        return fake
+
+    with tempfile.TemporaryDirectory() as tmp:
+        with patch.object(ab, "HISTORY_PATH", Path(tmp) / "ab.jsonl"):
+            with patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}):
+                with patch("answers.httpx.post", side_effect=reply):
+                    got = client.post(
+                        "/admin/ab", json={"variants": ["baseline", "short-prompt"]}
+                    ).json()
+                    rows = {v["id"]: v for v in got.get("variants", [])}
+                    if got.get("winner") != "baseline" or len(rows) != 2:
+                        errors.append(f"/admin/ab winner {got.get('winner')}")
+                    elif rows["baseline"]["avg_ratio"] <= rows["short-prompt"]["avg_ratio"]:
+                        errors.append("/admin/ab scores did not separate variants")
+                    elif rows["baseline"]["tokens"] != 10 * rows["baseline"]["total"]:
+                        errors.append("/admin/ab token total wrong")
+
+                    broken = [
+                        {"id": "a", "label": "a", "model": "m", "prompt": "p"},
+                        {"id": "b", "label": "b", "model": "broken", "prompt": "p"},
+                    ]
+                    with patch.object(ab, "load_variants", return_value=broken):
+                        got = ab.run_ab()
+                    if got["winner"] is not None or got["variants"][1]["complete"]:
+                        errors.append("a variant with failed calls must not be compared")
+            if len(ab.history()) != 2:
+                errors.append("A/B history should hold the two real runs only")
 
 
 def check_platform(html: str, errors: list, prefix: str = "") -> None:
@@ -391,6 +451,12 @@ def check_live(base: str, errors: list) -> None:
     if status != 200 or json.loads(body.decode()).get("guardrail") != "general":
         errors.append("live /api/ask should refuse general questions")
 
+    status, body, _ = http_get(base, "/admin/ab")
+    if status not in (200, 401):
+        errors.append(f"live /admin/ab -> {status}")
+    elif status == 200 and len(json.loads(body.decode()).get("variants", [])) < 2:
+        errors.append("live /admin/ab missing variants")
+
     status, body, ctype = http_get(base, "/api/chunks")
     if status != 200:
         errors.append(f"live /api/chunks -> {status}")
@@ -450,6 +516,7 @@ def check_app(errors: list) -> None:
 
     check_chat_js(client.get("/js/chat.js").text, errors)
     check_chat(client, errors)
+    check_ab(client, errors)
 
     r = client.get("/no-such-page-xyz")
     if r.status_code != 404:

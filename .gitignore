@@ -4,5 +4,6 @@ __pycache__/
 .venv/
 .env
 data/eval_history.jsonl
+data/ab_history.jsonl
 data/obs.jsonl
 data/feedback.jsonl

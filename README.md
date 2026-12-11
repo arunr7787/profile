@@ -57,6 +57,8 @@ python3 scripts/reindex.py
 - `POST /admin/reindex` — reload knowledge store
 - `POST /admin/evals` — golden questions in `data/evals.json`
 - `GET /admin/evals/history` — pass rates over time
+- `GET /admin/ab` — A/B variants and past runs
+- `POST /admin/ab` — compare variants on the eval questions
 - `GET /admin/obs` — ask/retrieve logs (`data/obs.jsonl`)
 - `GET /admin/feedback` — recent feedback (`data/feedback.jsonl`)
 
@@ -69,6 +71,21 @@ General topics ("explain AWS") are refused.
 
 Guardrails on ask: refuse jailbreaks, off-topic, and private PII requests
 (`mode: guarded`).
+
+## Prompt / model A/B
+
+`data/variants.json` lists the variants (`prompt` and `model` are optional and
+default to the live ones). Every variant answers the same questions with the
+same retrieved context, and is scored on theme coverage, passes, latency and
+tokens. A variant with failed calls cannot win.
+
+```bash
+python3 scripts/run_ab.py                      # all variants
+python3 scripts/run_ab.py baseline small-model # just two
+```
+
+Needs `OPENAI_API_KEY`. Without it the run is reported as skipped and no scores
+are produced.
 
 ## Checks
 

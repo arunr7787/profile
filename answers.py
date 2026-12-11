@@ -83,6 +83,37 @@ def _user_prompt(question: str, hits: list, tool_results: list[dict]) -> str:
     )
 
 
+def default_model() -> str:
+    return os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+
+
+def complete(
+    system: str, model: str, question: str, hits: list, key: str
+) -> tuple[str, int]:
+    """One plain completion for a given prompt and model: (answer, total_tokens)."""
+    user = f"Profile context:\n{_context_block(hits)}\n\nQuestion: {question.strip()}"
+    resp = httpx.post(
+        "https://api.openai.com/v1/chat/completions",
+        headers=_headers(key),
+        json={
+            "model": model,
+            "temperature": 0,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        },
+        timeout=45.0,
+    )
+    resp.raise_for_status()
+    data = resp.json()
+    candidates = _choices_to_candidates(data.get("choices") or [])
+    if not candidates:
+        raise ValueError("empty completion")
+    tokens = int((data.get("usage") or {}).get("total_tokens") or 0)
+    return sanitize_output(candidates[0]["text"]), tokens
+
+
 def _choices_to_candidates(choices: list) -> list[dict]:
     out = []
     for i, choice in enumerate(choices or []):
@@ -96,7 +127,7 @@ def _openai_with_tools(
     question: str, hits: list, key: str, tool_results: list[dict]
 ) -> Optional[list[dict]]:
     """One optional model tool round, then n=3 final candidates."""
-    model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+    model = default_model()
     user = _user_prompt(question, hits, tool_results)
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM},
@@ -159,7 +190,7 @@ def _openai_with_tools(
 
 
 def _openai_candidates(question: str, hits: list, key: str) -> list[dict]:
-    model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+    model = default_model()
     user = (
         f"Profile context:\n{_context_block(hits)}\n\n"
         f"Question: {question.strip()}"

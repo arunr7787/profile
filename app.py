@@ -9,6 +9,8 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from ab import history as ab_history
+from ab import load_variants, run_ab
 from answers import ai_answer
 from evals import history as eval_history
 from evals import run_evals
@@ -47,6 +49,10 @@ class AskRequest(BaseModel):
 class ToolRunRequest(BaseModel):
     name: str = Field(min_length=1, max_length=64)
     arguments: Optional[dict] = None
+
+
+class AbRequest(BaseModel):
+    variants: Optional[list[str]] = None
 
 
 class ReindexRequest(BaseModel):
@@ -284,6 +290,28 @@ def admin_evals_history(
     _check_admin_token(x_reindex_token)
     rows = eval_history(limit=max(1, min(limit, 100)))
     return {"count": len(rows), "runs": rows}
+
+
+@app.get("/admin/ab")
+def admin_ab(
+    limit: int = 10,
+    x_reindex_token: Optional[str] = Header(default=None),
+):
+    _check_admin_token(x_reindex_token)
+    variants = [{k: v[k] for k in ("id", "label", "model")} for v in load_variants()]
+    return {"variants": variants, "runs": ab_history(limit=max(1, min(limit, 100)))}
+
+
+@app.post("/admin/ab")
+def admin_ab_run(
+    body: Optional[AbRequest] = None,
+    x_reindex_token: Optional[str] = Header(default=None),
+):
+    _check_admin_token(x_reindex_token)
+    try:
+        return run_ab(body.variants if body else None)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/admin/obs")
