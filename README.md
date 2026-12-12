@@ -96,3 +96,12 @@ python3 tests/smoke_test.py --live-only
 ```
 
 `--live` / `--live-only` hit the process on port 8899 (UI, CSS, APIs).
+
+## CI
+
+`.github/workflows/evals.yml` runs the smoke checks and the eval suite on every
+push to `main`, on pull requests, every Monday, and by hand from the Actions
+tab. The job fails if any eval case fails; the run page shows a per-case table.
+
+It needs no secrets: without `OPENAI_API_KEY` the answers come from retrieval
+and tools, so CI checks those and not model output.

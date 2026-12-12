@@ -865,17 +865,29 @@ def check_app(errors: list) -> None:
         if data.get("count", 0) < 1:
             errors.append("/admin/evals/history empty after a run")
 
-    proc = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "run_evals.py")],
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    if proc.returncode not in (0, 1) or "OK  evals" not in proc.stdout:
-        errors.append(
-            f"scripts/run_evals.py failed: {proc.returncode} {proc.stdout} {proc.stderr}"
+    with tempfile.TemporaryDirectory() as tmp:
+        summary_path = Path(tmp) / "summary.md"
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "run_evals.py")],
+            cwd=str(ROOT),
+            env={**os.environ, "GITHUB_STEP_SUMMARY": str(summary_path)},
+            capture_output=True,
+            text=True,
+            timeout=60,
         )
+        if proc.returncode not in (0, 1) or "OK  evals" not in proc.stdout:
+            errors.append(
+                f"scripts/run_evals.py failed: {proc.returncode} {proc.stdout} {proc.stderr}"
+            )
+        elif "| kubernetes |" not in summary_path.read_text(encoding="utf-8"):
+            errors.append("scripts/run_evals.py wrote no job summary")
+
+    workflow = (ROOT / ".github" / "workflows" / "evals.yml").read_text(encoding="utf-8")
+    for needle in ("push:", "pull_request:", "schedule:", "scripts/run_evals.py"):
+        if needle not in workflow:
+            errors.append(f"evals workflow missing {needle}")
+    if "secrets." in workflow or "sk-" in workflow:
+        errors.append("evals workflow should not use secrets")
 
     import evals
 
